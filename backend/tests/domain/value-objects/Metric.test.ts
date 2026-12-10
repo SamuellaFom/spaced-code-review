@@ -4,7 +4,7 @@ import { Threshold } from '../../../src/domain/value-objects/Threshold';
 import { DomainError } from '../../../src/domain/errors/DomainError';
 
 describe('Metric Value Object', () => {
-  
+
   Metric.register({ code: 'TEST_COVERAGE', unit: '%', comparison: 'AT_LEAST' });
   Metric.register({ code: 'CYCLOMATIC_COMPLEXITY', unit: '', comparison: 'AT_MOST' });
   Metric.register({ code: 'FUNCTION_LENGTH', unit: 'lines', comparison: 'AT_MOST' });
