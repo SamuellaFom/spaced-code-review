@@ -10,6 +10,7 @@ import { registerDefaultMetrics } from '../../../src/domain/value-objects/regist
 import { DomainError } from '../../../src/domain/errors/DomainError';
 
 const TODAY = CalendarDate.parse('2026-12-16');
+const TOMORROW = TODAY.plusDays(1);
 
 function card(id: string, levelCode = 'LEVEL_1'): ReviewCard {
   return ReviewCard.restore({
@@ -55,6 +56,53 @@ describe('ReviewSession', () => {
       });
 
       expect(session.proposedCardIds).toEqual([]);
+    });
+
+    it('should propose again at J+1 a card that was not reviewed at J', () => {
+      const dayJ = ReviewSession.start({
+        date: TODAY,
+        cards: [card('a'), card('b')],
+        policy: policyDueFor('a', 'b'),
+      }).recordReview('a');
+
+      const dayJPlusOne = ReviewSession.start({
+        date: TOMORROW,
+        cards: [card('a'), card('b')],
+        policy: policyDueFor(),
+        previousSession: dayJ,
+      });
+
+      expect(dayJPlusOne.proposedCardIds).toEqual(['b']);
+    });
+
+    it('should propose a card only once when it is both carried over and due', () => {
+      const dayJ = ReviewSession.start({
+        date: TODAY,
+        cards: [card('a')],
+        policy: policyDueFor('a'),
+      });
+
+      const dayJPlusOne = ReviewSession.start({
+        date: TOMORROW,
+        cards: [card('a')],
+        policy: policyDueFor('a'),
+        previousSession: dayJ,
+      });
+
+      expect(dayJPlusOne.proposedCardIds).toEqual(['a']);
+    });
+
+    it('should refuse a second session on the same date', () => {
+      const dayJ = ReviewSession.start({ date: TODAY, cards: [], policy: policyDueFor() });
+
+      expect(() =>
+        ReviewSession.start({
+          date: TODAY,
+          cards: [],
+          policy: policyDueFor(),
+          previousSession: dayJ,
+        }),
+      ).toThrow(DomainError);
     });
   });
 

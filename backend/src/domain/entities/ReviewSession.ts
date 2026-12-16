@@ -13,15 +13,19 @@ export interface StartSessionInput {
   readonly date: CalendarDate;
   readonly cards: readonly ReviewCard[];
   readonly policy: ReviewSchedulingPolicy;
+  readonly previousSession?: ReviewSession;
 }
 
 export class ReviewSession {
   private constructor(private readonly state: ReviewSessionState) { }
 
   public static start(input: StartSessionInput): ReviewSession {
+    ReviewSession.ensureAfterPreviousSession(input.date, input.previousSession);
+    const carriedOverIds = input.previousSession?.pendingCardIds ?? [];
+
     const proposedCardIds = input.cards
       .filter((card) => !card.level.isStabilized)
-      .filter((card) => input.policy.isDue(card, input.date))
+      .filter((card) => carriedOverIds.includes(card.id) || input.policy.isDue(card, input.date))
       .map((card) => card.id);
 
     const state: ReviewSessionState = {
@@ -63,5 +67,11 @@ export class ReviewSession {
       ...this.state,
       reviewedCardIds: [...this.state.reviewedCardIds, cardId],
     });
+  }
+
+  private static ensureAfterPreviousSession(date: CalendarDate, previous?: ReviewSession): void {
+    if (previous && !previous.date.isBefore(date)) {
+      throw new DomainError('Une session de revue a déjà été réalisée pour cette date.');
+    }
   }
 }
