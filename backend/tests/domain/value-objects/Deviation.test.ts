@@ -24,7 +24,7 @@ describe('Deviation', () => {
   it('should stay minor despite floating-point rounding (threshold 3, measure 3.6)', () => {
     const deviation = Deviation.between(3.6, Threshold.create(3));
 
-    expect(deviation.rate).toBeGreaterThan(0.2); // 0.20000000000000004 in JavaScript
+    expect(deviation.rate).toBeGreaterThan(0.2);
     expect(deviation.isMinor).toBe(true);
   });
 });
