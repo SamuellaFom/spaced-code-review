@@ -24,6 +24,19 @@ export interface ReviewCardState {
     readonly lastReviewDate: string | null;
 }
 
+export interface ReviewInput {
+    readonly measuredValue: number;
+    readonly reviewDate: string;
+    readonly forceConformity?: boolean;
+}
+
+export interface ReviewResult {
+    readonly card: ReviewCard;
+    readonly evaluation: Evaluation;
+    readonly previousLevel: Level;
+    readonly waived: boolean;
+}
+
 export class ReviewCard {
     private constructor(private readonly state: ReviewCardState) { }
 
@@ -80,6 +93,31 @@ export class ReviewCard {
 
     public evaluate(measuredValue: number): Evaluation {
         return Evaluation.of(this.metric, this.threshold, measuredValue);
+    }
+
+    public review(input: ReviewInput): ReviewResult {
+        const evaluation = this.evaluate(input.measuredValue);
+        const waived = Boolean(input.forceConformity) && !evaluation.isConform;
+        const nextLevel = waived ? this.level.promote() : this.levelAfter(evaluation);
+
+        const reviewedCard = new ReviewCard({
+            ...this.state,
+            level: nextLevel,
+            lastReviewDate: input.reviewDate,
+        });
+
+        return { card: reviewedCard, evaluation, previousLevel: this.level, waived };
+    }
+
+    private levelAfter(evaluation: Evaluation): Level {
+        switch (evaluation.conformity) {
+            case 'CONFORM':
+                return this.level.promote();
+            case 'MINOR_DEVIATION':
+                return this.level.stepBack();
+            case 'MAJOR_DEVIATION':
+                return this.level.resetToFirst();
+        }
     }
 
     private static normalizeTags(tags: readonly string[]): string[] {
