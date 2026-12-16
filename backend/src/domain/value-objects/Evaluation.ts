@@ -6,56 +6,56 @@ import { Threshold } from './Threshold';
 export type Conformity = 'CONFORM' | 'MINOR_DEVIATION' | 'MAJOR_DEVIATION';
 
 interface EvaluationProps {
-    readonly measuredValue: number;
-    readonly threshold: Threshold;
-    readonly comparison: ComparisonDirection;
-    readonly deviationRate: number;
-    readonly conformity: Conformity;
+  readonly measuredValue: number;
+  readonly threshold: Threshold;
+  readonly comparison: ComparisonDirection;
+  readonly deviationRate: number;
+  readonly conformity: Conformity;
 }
 
 export class Evaluation {
-    private constructor(private readonly props: EvaluationProps) { }
+  private constructor(private readonly props: EvaluationProps) {}
 
-    public static of(metric: Metric, threshold: Threshold, measuredValue: number): Evaluation {
-        Evaluation.ensureValidMeasure(measuredValue);
-        const common = { measuredValue, threshold, comparison: metric.comparison };
+  public static of(metric: Metric, threshold: Threshold, measuredValue: number): Evaluation {
+    Evaluation.ensureValidMeasure(measuredValue);
+    const common = { measuredValue, threshold, comparison: metric.comparison };
 
-        if (metric.isSatisfiedBy(measuredValue, threshold)) {
-            return new Evaluation({ ...common, deviationRate: 0, conformity: 'CONFORM' });
-        }
-
-        const deviation = Deviation.between(measuredValue, threshold);
-        const conformity = deviation.isMinor ? 'MINOR_DEVIATION' : 'MAJOR_DEVIATION';
-        return new Evaluation({ ...common, deviationRate: deviation.rate, conformity });
+    if (metric.isSatisfiedBy(measuredValue, threshold)) {
+      return new Evaluation({ ...common, deviationRate: 0, conformity: 'CONFORM' });
     }
 
-    public get measuredValue(): number {
-        return this.props.measuredValue;
-    }
+    const deviation = Deviation.between(measuredValue, threshold);
+    const conformity = deviation.isMinor ? 'MINOR_DEVIATION' : 'MAJOR_DEVIATION';
+    return new Evaluation({ ...common, deviationRate: deviation.rate, conformity });
+  }
 
-    public get threshold(): Threshold {
-        return this.props.threshold;
-    }
+  public get measuredValue(): number {
+    return this.props.measuredValue;
+  }
 
-    public get comparison(): ComparisonDirection {
-        return this.props.comparison;
-    }
+  public get threshold(): Threshold {
+    return this.props.threshold;
+  }
 
-    public get deviationRate(): number {
-        return this.props.deviationRate;
-    }
+  public get comparison(): ComparisonDirection {
+    return this.props.comparison;
+  }
 
-    public get conformity(): Conformity {
-        return this.props.conformity;
-    }
+  public get deviationRate(): number {
+    return this.props.deviationRate;
+  }
 
-    public get isConform(): boolean {
-        return this.props.conformity === 'CONFORM';
-    }
+  public get conformity(): Conformity {
+    return this.props.conformity;
+  }
 
-    private static ensureValidMeasure(measuredValue: number): void {
-        if (!Number.isFinite(measuredValue) || measuredValue < 0) {
-            throw new DomainError('La mesure doit être un nombre positif ou nul.');
-        }
+  public get isConform(): boolean {
+    return this.props.conformity === 'CONFORM';
+  }
+
+  private static ensureValidMeasure(measuredValue: number): void {
+    if (!Number.isFinite(measuredValue) || measuredValue < 0) {
+      throw new DomainError('La mesure doit être un nombre positif ou nul.');
     }
+  }
 }
