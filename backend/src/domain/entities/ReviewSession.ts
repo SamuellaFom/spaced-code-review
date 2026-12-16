@@ -17,7 +17,7 @@ export interface StartSessionInput {
 }
 
 export class ReviewSession {
-  private constructor(private readonly state: ReviewSessionState) { }
+  private constructor(private readonly state: ReviewSessionState) {}
 
   public static start(input: StartSessionInput): ReviewSession {
     ReviewSession.ensureAfterPreviousSession(input.date, input.previousSession);
@@ -31,7 +31,7 @@ export class ReviewSession {
     const state: ReviewSessionState = {
       date: input.date,
       proposedCardIds,
-      reviewedCardIds: []
+      reviewedCardIds: [],
     };
     return new ReviewSession(state);
   }
