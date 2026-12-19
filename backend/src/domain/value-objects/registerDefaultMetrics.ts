@@ -1,6 +1,6 @@
 import { Metric, MetricDefinition } from './Metric';
 
-const DEFAULT_METRICS: readonly MetricDefinition[] = [
+export const DEFAULT_METRICS: readonly MetricDefinition[] = [
   {
     code: 'TEST_COVERAGE',
     label: 'Couverture de test',
