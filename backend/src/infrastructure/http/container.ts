@@ -5,6 +5,7 @@ import { CreateCardUseCase } from '../../application/use-cases/CreateCardUseCase
 import { GetCardsUseCase } from '../../application/use-cases/GetCardsUseCase';
 import { CardController } from './controllers/CardController';
 import { MetricController } from './controllers/metricsController';
+import { DefaultCurrentUser } from '../user/DefaultCurrentUser';
 
 export interface AppContainer {
   cardController: CardController;
@@ -18,7 +19,9 @@ export function buildContainer(): AppContainer {
 
   const cardRepository = new InMemoryReviewCardRepository();
 
-  const createCardUseCase = new CreateCardUseCase(cardRepository);
+  const currentUser = new DefaultCurrentUser();
+
+  const createCardUseCase = new CreateCardUseCase(cardRepository, currentUser);
   const getCardsUseCase = new GetCardsUseCase(cardRepository);
 
   const cardController = new CardController(createCardUseCase, getCardsUseCase);

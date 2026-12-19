@@ -15,7 +15,7 @@ describe('Card Use Cases', () => {
     Metric.clearRegistry();
     registerDefaultMetrics();
     repository = new InMemoryReviewCardRepository();
-    createCardUseCase = new CreateCardUseCase(repository);
+    createCardUseCase = new CreateCardUseCase(repository, { getCurrentUserId: () => 'user-42' });
     getCardsUseCase = new GetCardsUseCase(repository);
   });
 
@@ -35,6 +35,16 @@ describe('Card Use Cases', () => {
 
     const stored = await repository.findAll();
     expect(stored).toHaveLength(1);
+  });
+
+  it('should give the card to the current user, never to a client-chosen owner', async () => {
+    const card = await createCardUseCase.execute({
+      module: 'src/order/OrderService.ts',
+      metric: 'TEST_COVERAGE',
+      threshold: 80,
+    });
+
+    expect(card.ownerId).toBe('user-42');
   });
 
   it('should reject empty module, unknown metric or threshold <= 0', async () => {
