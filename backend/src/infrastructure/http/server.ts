@@ -4,7 +4,7 @@ import { createApp } from './app';
 const PORT = Number(process.env.PORT) || 8080;
 
 function startServer(): void {
-  const container = buildContainer();
+  const container = buildContainer({ withDemoCards: true });
   const app = createApp(container);
 
   const server = app.listen(PORT, () => {

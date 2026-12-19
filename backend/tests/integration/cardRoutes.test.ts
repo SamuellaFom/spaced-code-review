@@ -54,3 +54,15 @@ describe('Card HTTP Routes (/cards)', () => {
     });
   });
 });
+
+describe('Card HTTP Routes with demo cards', () => {
+  it('should expose the three demo cards on GET /cards', async () => {
+    Metric.clearRegistry();
+    const app = createApp(buildContainer({ withDemoCards: true }));
+
+    const response = await request(app).get('/cards');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(3);
+  });
+});

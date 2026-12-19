@@ -5,17 +5,21 @@ import { GetCardsUseCase } from '../../application/use-cases/GetCardsUseCase';
 import { CardController } from './controllers/CardController';
 import { MetricController } from './controllers/metricsController';
 import { DefaultCurrentUser } from '../user/DefaultCurrentUser';
+import { createDemoCards } from '../persistence/in-memory/demoCards';
+
+export interface ContainerOptions {
+  withDemoCards?: boolean;
+}
 
 export interface AppContainer {
   cardController: CardController;
   metricController: MetricController;
 }
 
-export function buildContainer(): AppContainer {
+export function buildContainer({ withDemoCards = false }: ContainerOptions = {}): AppContainer {
   registerDefaultMetrics();
 
-  const cardRepository = new InMemoryReviewCardRepository();
-
+  const cardRepository = new InMemoryReviewCardRepository(withDemoCards ? createDemoCards() : []);
   const currentUser = new DefaultCurrentUser();
 
   const createCardUseCase = new CreateCardUseCase(cardRepository, currentUser);
