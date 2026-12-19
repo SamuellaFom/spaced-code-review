@@ -67,7 +67,7 @@ export interface Evaluation {
 export interface Review {
   measuredValue: number;
   /** Waiver: the card counts as conform whatever the measure. */
-  forceConformity: boolean;
+  forceConformity?: boolean;
 }
 
 export interface ReviewOutcome {
