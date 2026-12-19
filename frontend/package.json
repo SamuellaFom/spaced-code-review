@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "generate:types": "openapi-typescript ../docs/swagger.yaml -o src/infrastructure/api/swagger.types.ts",
     "test": "vitest run",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "mock:api": "npx --yes @stoplight/prism-cli@5.16.0 mock ../docs/swagger.yaml -p 8080"
   },
   "dependencies": {
     "react": "^19.3.1",
