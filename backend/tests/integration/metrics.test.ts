@@ -4,6 +4,7 @@ import { Metric } from '../../src/domain/value-objects/Metric';
 import { buildContainer } from '../../src/infrastructure/http/container';
 import { createApp } from '../../src/infrastructure/http/app';
 import type { Express } from 'express';
+import { expectToMatchSwagger } from '../support/swaggerContract';
 
 const EXPECTED_METRICS = [
   { code: 'TEST_COVERAGE', label: 'Couverture de test', unit: '%', comparison: 'AT_LEAST' },
@@ -41,6 +42,7 @@ describe('Metric HTTP Routes (/metrics)', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(EXPECTED_METRICS);
+    expectToMatchSwagger(response);
   });
 
   it('does not expose custom metrics added to the registry', async () => {
@@ -50,5 +52,6 @@ describe('Metric HTTP Routes (/metrics)', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(EXPECTED_METRICS);
+    expectToMatchSwagger(response);
   });
 });

@@ -5,6 +5,7 @@ import { registerDefaultMetrics } from '../../src/domain/value-objects/registerD
 import { buildContainer } from '../../src/infrastructure/http/container';
 import { createApp } from '../../src/infrastructure/http/app';
 import type { Express } from 'express';
+import { expectToMatchSwagger } from '../support/swaggerContract';
 
 describe('Card HTTP Routes (/cards)', () => {
   let app: Express;
@@ -29,6 +30,7 @@ describe('Card HTTP Routes (/cards)', () => {
       });
 
       expect(response.status).toBe(201);
+      expectToMatchSwagger(response);
       expect(response.body).toMatchObject({
         id: expect.any(String),
         module: 'src/order/OrderService.ts',
@@ -43,6 +45,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await postCard({ module: 'src/A.ts', metric: 'UNKNOWN', threshold: 10 });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -50,6 +53,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await postCard({ module: '   ', metric: 'TEST_COVERAGE', threshold: 80 });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -61,6 +65,7 @@ describe('Card HTTP Routes (/cards)', () => {
       });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -68,6 +73,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await postCard({ metric: 'TEST_COVERAGE', threshold: 80 });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -79,6 +85,7 @@ describe('Card HTTP Routes (/cards)', () => {
       });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -91,6 +98,7 @@ describe('Card HTTP Routes (/cards)', () => {
       });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -103,6 +111,7 @@ describe('Card HTTP Routes (/cards)', () => {
       });
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -110,6 +119,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await postCard({});
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
@@ -120,6 +130,7 @@ describe('Card HTTP Routes (/cards)', () => {
         .send('{ not valid JSON');
 
       expect(response.status).toBe(400);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual({ message: expect.any(String) });
     });
   });
@@ -153,6 +164,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await request(app).get('/cards');
 
       expect(response.status).toBe(200);
+      expectToMatchSwagger(response);
       expect(modulesOf(response)).toEqual(['src/A.ts', 'src/B.ts', 'src/C.ts']);
     });
 
@@ -160,6 +172,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await request(app).get('/cards?tags=back');
 
       expect(response.status).toBe(200);
+      expectToMatchSwagger(response);
       expect(modulesOf(response)).toEqual(['src/B.ts']);
     });
 
@@ -167,6 +180,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await request(app).get('/cards?tags=front&tags=back');
 
       expect(response.status).toBe(200);
+      expectToMatchSwagger(response);
       expect(modulesOf(response)).toEqual(['src/A.ts', 'src/B.ts']);
     });
 
@@ -174,6 +188,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await request(app).get('/cards?tags=unknown');
 
       expect(response.status).toBe(200);
+      expectToMatchSwagger(response);
       expect(response.body).toEqual([]);
     });
 
@@ -181,6 +196,7 @@ describe('Card HTTP Routes (/cards)', () => {
       const response = await request(app).get('/cards?tags=');
 
       expect(response.status).toBe(200);
+      expectToMatchSwagger(response);
       expect(response.body).toHaveLength(3);
     });
   });
@@ -194,6 +210,7 @@ describe('Card HTTP Routes with demo cards', () => {
     const response = await request(app).get('/cards');
 
     expect(response.status).toBe(200);
+    expectToMatchSwagger(response);
     expect(response.body).toHaveLength(3);
   });
 });
