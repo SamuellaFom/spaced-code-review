@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
-import { Metric } from '../../../../src/domain/value-objects/Metric';
-import { registerDefaultMetrics } from '../../../../src/domain/value-objects/registerDefaultMetrics';
-import { buildContainer } from '../../../../src/infrastructure/http/container';
-import { createApp } from '../../../../src/infrastructure/http/app';
+import { Metric } from '../../src/domain/value-objects/Metric';
+import { registerDefaultMetrics } from '../../src/domain/value-objects/registerDefaultMetrics';
+import { buildContainer } from '../../src/infrastructure/http/container';
+import { createApp } from '../../src/infrastructure/http/app';
 import type { Express } from 'express';
 
 describe('Card HTTP Routes (/cards)', () => {

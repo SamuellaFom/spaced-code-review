@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Metric } from '../../../../src/domain/value-objects/Metric';
-import { buildContainer } from '../../../../src/infrastructure/http/container';
-import { createApp } from '../../../../src/infrastructure/http/app';
+import { Metric } from '../../src/domain/value-objects/Metric';
+import { buildContainer } from '../../src/infrastructure/http/container';
+import { createApp } from '../../src/infrastructure/http/app';
 import type { Express } from 'express';
 
 const EXPECTED_METRICS = [
