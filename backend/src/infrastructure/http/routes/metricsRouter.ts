@@ -1,6 +1,10 @@
 import { Router } from 'express';
-import { getMetrics } from '../controllers/metricsController';
+import { MetricController } from '../controllers/metricsController';
 
-export const metricsRouter = Router();
+export function createMetricRouter(controller: MetricController): Router {
+  const router = Router();
 
-metricsRouter.get('/metrics', getMetrics);
+  router.get('/', controller.getMetrics);
+
+  return router;
+}
