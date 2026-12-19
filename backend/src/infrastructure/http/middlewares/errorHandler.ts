@@ -10,22 +10,27 @@ export interface HttpError {
   readonly message: string;
 }
 
-interface JsonParserError {
-  readonly status: number;
-  readonly type: string;
-}
+/** Errors raised by Express' JSON body parser, keyed by their `type`. */
+const PARSER_ERRORS: Readonly<Record<string, HttpError>> = {
+  'entity.parse.failed': {
+    status: 400,
+    message: 'Le corps de la requête doit être un JSON valide.',
+  },
+  'entity.too.large': { status: 413, message: 'Le corps de la requête est trop volumineux.' },
+  'charset.unsupported': {
+    status: 415,
+    message: 'Le jeu de caractères de la requête n’est pas pris en charge.',
+  },
+  'encoding.unsupported': {
+    status: 415,
+    message: 'L’encodage de la requête n’est pas pris en charge.',
+  },
+};
 
 export function toHttpError(error: unknown): HttpError {
-  if (isJsonParserError(error, 'entity.parse.failed', 400)) {
-    return { status: 400, message: 'Le corps de la requête doit être un JSON valide.' };
-  }
-
-  if (isJsonParserError(error, 'entity.too.large', 413)) {
-    return { status: 413, message: 'Le corps de la requête est trop volumineux.' };
-  }
-
-  if (isJsonParserError(error, 'charset.unsupported', 415)) {
-    return { status: 415, message: 'Le jeu de caractères de la requête n’est pas pris en charge.' };
+  const parserError = toParserHttpError(error);
+  if (parserError) {
+    return parserError;
   }
 
   if (error instanceof ReviewCardNotFoundError) {
@@ -48,17 +53,12 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
   response.status(httpError.status).json({ message: httpError.message });
 };
 
-function isJsonParserError(
-  error: unknown,
-  type: JsonParserError['type'],
-  status: JsonParserError['status'],
-): error is JsonParserError {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'status' in error &&
-    'type' in error &&
-    error.status === status &&
-    error.type === type
-  );
+function toParserHttpError(error: unknown): HttpError | undefined {
+  if (typeof error !== 'object' || error === null || !('type' in error)) {
+    return undefined;
+  }
+  const { type } = error;
+  return typeof type === 'string' && Object.hasOwn(PARSER_ERRORS, type)
+    ? PARSER_ERRORS[type]
+    : undefined;
 }

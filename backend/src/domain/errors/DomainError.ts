@@ -6,14 +6,6 @@ export class DomainError extends Error {
   }
 }
 
-/** An input that cannot satisfy a business rule. */
-export class ValidationError extends DomainError {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ValidationError';
-  }
-}
-
 /** A review card requested by an application use case does not exist. */
 export class ReviewCardNotFoundError extends DomainError {
   constructor(cardId: string) {

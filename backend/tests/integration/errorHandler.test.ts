@@ -2,9 +2,9 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import {
+  DomainError,
   ReviewCardNotFoundError,
   ReviewSessionAlreadyStartedError,
-  ValidationError,
 } from '../../src/domain/errors/DomainError';
 import { createApp } from '../../src/infrastructure/http/app';
 import { errorHandler } from '../../src/infrastructure/http/middlewares/errorHandler';
@@ -18,7 +18,7 @@ describe('error handler HTTP integration', () => {
   });
 
   it.each([
-    ['/validation-error', new ValidationError('Le champ module est obligatoire.'), 400],
+    ['/domain-error', new DomainError('Le champ module est obligatoire.'), 400],
     ['/not-found', new ReviewCardNotFoundError('card-1'), 404],
     ['/conflict', new ReviewSessionAlreadyStartedError('2026-12-16'), 409],
   ])('returns Swagger error format for %s', async (path, error, status) => {
@@ -57,7 +57,22 @@ describe('error handler HTTP integration', () => {
       .send('{}');
 
     expect(response.status).toBe(415);
-    expect(response.body).toEqual({ message: 'Le jeu de caractères de la requête n’est pas pris en charge.' });
+    expect(response.body).toEqual({
+      message: 'Le jeu de caractères de la requête n’est pas pris en charge.',
+    });
+  });
+
+  it('returns 415 when the request body declares an unsupported content encoding', async () => {
+    const response = await request(createApp())
+      .post('/health')
+      .set('Content-Type', 'application/json')
+      .set('Content-Encoding', 'compress')
+      .send('{}');
+
+    expect(response.status).toBe(415);
+    expect(response.body).toEqual({
+      message: 'L’encodage de la requête n’est pas pris en charge.',
+    });
   });
 });
 
