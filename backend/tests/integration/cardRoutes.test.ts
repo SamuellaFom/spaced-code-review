@@ -15,16 +15,18 @@ describe('Card HTTP Routes (/cards)', () => {
     app = createApp(buildContainer());
   });
 
+  function postCard(body: object) {
+    return request(app).post('/cards').send(body);
+  }
+
   describe('POST /cards', () => {
     it('should return 201 with the created card at LEVEL_1', async () => {
-      const response = await request(app)
-        .post('/cards')
-        .send({
-          module: 'src/order/OrderService.ts',
-          metric: 'CYCLOMATIC_COMPLEXITY',
-          threshold: 10,
-          tags: ['back', 'domain'],
-        });
+      const response = await postCard({
+        module: 'src/order/OrderService.ts',
+        metric: 'CYCLOMATIC_COMPLEXITY',
+        threshold: 10,
+        tags: ['back', 'domain'],
+      });
 
       expect(response.status).toBe(201);
       expect(response.body).toMatchObject({
@@ -37,20 +39,107 @@ describe('Card HTTP Routes (/cards)', () => {
       });
     });
 
-    describe('GET /cards', () => {
-      it('should return 200 with all cards when no tags query is sent', async () => {
-        await request(app)
-          .post('/cards')
-          .send({ module: 'src/A.ts', metric: 'TEST_COVERAGE', threshold: 80, tags: ['tag1'] });
-        await request(app)
-          .post('/cards')
-          .send({ module: 'src/B.ts', metric: 'PARAMETER_COUNT', threshold: 3, tags: ['tag2'] });
+    it('should return 400 with a message when the metric is unknown', async () => {
+      const response = await postCard({ module: 'src/A.ts', metric: 'UNKNOWN', threshold: 10 });
 
-        const response = await request(app).get('/cards');
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
 
-        expect(response.status).toBe(200);
-        expect(response.body).toHaveLength(2);
+    it('should return 400 with a message when the module is blank', async () => {
+      const response = await postCard({ module: '   ', metric: 'TEST_COVERAGE', threshold: 80 });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when the threshold is not positive', async () => {
+      const response = await postCard({
+        module: 'src/A.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: 0,
       });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when the body is empty', async () => {
+      const response = await postCard({});
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when the JSON is malformed', async () => {
+      const response = await request(app)
+        .post('/cards')
+        .set('Content-Type', 'application/json')
+        .send('{ not valid JSON');
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+  });
+
+  describe('GET /cards', () => {
+    beforeEach(async () => {
+      await postCard({
+        module: 'src/A.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: 80,
+        tags: ['front'],
+      });
+      await postCard({
+        module: 'src/B.ts',
+        metric: 'PARAMETER_COUNT',
+        threshold: 3,
+        tags: ['back'],
+      });
+      await postCard({
+        module: 'src/C.ts',
+        metric: 'FUNCTION_LENGTH',
+        threshold: 30,
+        tags: ['infra'],
+      });
+    });
+
+    const modulesOf = (response: request.Response): string[] =>
+      response.body.map((card: { module: string }) => card.module).sort();
+
+    it('should return 200 with all cards when no tags query is sent', async () => {
+      const response = await request(app).get('/cards');
+
+      expect(response.status).toBe(200);
+      expect(modulesOf(response)).toEqual(['src/A.ts', 'src/B.ts', 'src/C.ts']);
+    });
+
+    it('should filter cards with a single tag', async () => {
+      const response = await request(app).get('/cards?tags=back');
+
+      expect(response.status).toBe(200);
+      expect(modulesOf(response)).toEqual(['src/B.ts']);
+    });
+
+    it('should return the cards having at least one of several tags', async () => {
+      const response = await request(app).get('/cards?tags=front&tags=back');
+
+      expect(response.status).toBe(200);
+      expect(modulesOf(response)).toEqual(['src/A.ts', 'src/B.ts']);
+    });
+
+    it('should return an empty list when no card has the requested tag', async () => {
+      const response = await request(app).get('/cards?tags=unknown');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+    });
+
+    it('should ignore a blank tags query and return all cards', async () => {
+      const response = await request(app).get('/cards?tags=');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(3);
     });
   });
 });
