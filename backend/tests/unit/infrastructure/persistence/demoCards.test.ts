@@ -8,8 +8,16 @@ import {
 } from '../../../../src/infrastructure/persistence/in-memory/demoCards';
 import { InMemoryReviewCardRepository } from '../../../../src/infrastructure/persistence/in-memory/InMemoryReviewCardRepository';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 describe('createDemoCards', () => {
   beforeEach(() => Metric.clearRegistry());
+
+  it('uses UUIDs as ids, as required by the Swagger contract', () => {
+    registerDefaultMetrics();
+
+    createDemoCards().forEach((card) => expect(card.id).toMatch(UUID_PATTERN));
+  });
 
   it('provides three realistic cards once default metrics are registered', async () => {
     registerDefaultMetrics();

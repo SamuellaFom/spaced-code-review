@@ -3,9 +3,9 @@ import { Metric } from '../../../domain/value-objects/Metric';
 import { Threshold } from '../../../domain/value-objects/Threshold';
 
 export const DEMO_CARD_IDS = {
-  testCoverage: 'card-test-coverage',
-  complexity: 'card-complexity',
-  functionLength: 'card-function-length',
+  testCoverage: '21fb8ae8-b46d-426d-a1fa-65a5c327722a',
+  complexity: '74c6628a-2919-4d30-9fee-f4c755c21843',
+  functionLength: 'b087326f-8122-4cbb-9829-1018fbe6097b',
 } as const;
 
 interface DemoCardSpec {
