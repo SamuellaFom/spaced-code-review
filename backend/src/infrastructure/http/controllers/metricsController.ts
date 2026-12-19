@@ -1,13 +1,15 @@
 import type { RequestHandler } from 'express';
-import { Metric } from '../../../domain/value-objects/Metric';
+import { DEFAULT_METRICS } from '../../../domain/value-objects/registerDefaultMetrics';
 
 export const getMetrics: RequestHandler = (_request, response) => {
-  response.status(200).json(
-    Metric.all().map((metric) => ({
-      code: metric.code,
-      label: metric.label,
-      unit: metric.unit,
-      comparison: metric.comparison,
-    })),
-  );
+  response
+    .status(200)
+    .json(
+      DEFAULT_METRICS.map(({ code, label, unit, comparison }) => ({
+        code,
+        label,
+        unit,
+        comparison,
+      })),
+    );
 };
