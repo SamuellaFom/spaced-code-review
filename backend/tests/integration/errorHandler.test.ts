@@ -1,6 +1,7 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { buildContainer } from '../../src/infrastructure/http/container';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import {
   DomainError,
   ReviewCardNotFoundError,
@@ -10,8 +11,15 @@ import { createApp } from '../../src/infrastructure/http/app';
 import { errorHandler } from '../../src/infrastructure/http/middlewares/errorHandler';
 
 describe('error handler HTTP integration', () => {
+
+  let app: Express;
+
+  beforeEach(() => {
+    app = createApp(buildContainer());
+  });
+
   it('keeps the health endpoint available', async () => {
-    const response = await request(createApp()).get('/health');
+    const response = await request(app).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'OK' });
@@ -31,7 +39,7 @@ describe('error handler HTTP integration', () => {
   });
 
   it('returns 400 when the request body contains malformed JSON', async () => {
-    const response = await request(createApp())
+    const response = await request(app)
       .post('/health')
       .set('Content-Type', 'application/json')
       .send('{ not valid JSON');
@@ -41,7 +49,7 @@ describe('error handler HTTP integration', () => {
   });
 
   it('returns 413 when the JSON body exceeds the parser limit', async () => {
-    const response = await request(createApp())
+    const response = await request(app)
       .post('/health')
       .set('Content-Type', 'application/json')
       .send({ content: 'a'.repeat(102_400) });
@@ -51,7 +59,7 @@ describe('error handler HTTP integration', () => {
   });
 
   it('returns 415 when the JSON body declares an unsupported charset', async () => {
-    const response = await request(createApp())
+    const response = await request(app)
       .post('/health')
       .set('Content-Type', 'application/json; charset=unsupported')
       .send('{}');
@@ -63,7 +71,7 @@ describe('error handler HTTP integration', () => {
   });
 
   it('returns 415 when the request body declares an unsupported content encoding', async () => {
-    const response = await request(createApp())
+    const response = await request(app)
       .post('/health')
       .set('Content-Type', 'application/json')
       .set('Content-Encoding', 'compress')

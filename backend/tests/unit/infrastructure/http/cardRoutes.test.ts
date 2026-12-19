@@ -37,22 +37,20 @@ describe('Card HTTP Routes (/cards)', () => {
       });
     });
 
+    describe('GET /cards', () => {
+      it('should return 200 with all cards when no tags query is sent', async () => {
+        await request(app)
+          .post('/cards')
+          .send({ module: 'src/A.ts', metric: 'TEST_COVERAGE', threshold: 80, tags: ['tag1'] });
+        await request(app)
+          .post('/cards')
+          .send({ module: 'src/B.ts', metric: 'PARAMETER_COUNT', threshold: 3, tags: ['tag2'] });
 
-  describe('GET /cards', () => {
-    it('should return 200 with all cards when no tags query is sent', async () => {
-      await request(app)
-        .post('/cards')
-        .send({ module: 'src/A.ts', metric: 'TEST_COVERAGE', threshold: 80, tags: ['tag1'] });
-      await request(app)
-        .post('/cards')
-        .send({ module: 'src/B.ts', metric: 'PARAMETER_COUNT', threshold: 3, tags: ['tag2'] });
+        const response = await request(app).get('/cards');
 
-      const response = await request(app).get('/cards');
-
-      expect(response.status).toBe(200);
-      expect(response.body).toHaveLength(2);
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveLength(2);
+      });
     });
-  })
-})
-})
-
+  });
+});

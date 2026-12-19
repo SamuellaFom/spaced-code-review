@@ -22,9 +22,9 @@ export function buildContainer(): AppContainer {
   const getCardsUseCase = new GetCardsUseCase(cardRepository);
 
   const cardController = new CardController(createCardUseCase, getCardsUseCase);
-  const metricController = new MetricController()
+  const metricController = new MetricController();
   return {
     cardController,
-    metricController
+    metricController,
   };
 }

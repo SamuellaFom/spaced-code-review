@@ -27,14 +27,10 @@ function parseTagsQuery(rawTags: unknown): string[] | undefined {
 export class CardController {
   constructor(
     private readonly createCardUseCase: CreateCardUseCase,
-    private readonly getCardsUseCase: GetCardsUseCase
+    private readonly getCardsUseCase: GetCardsUseCase,
   ) {}
 
-  public getAll = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  public getAll = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const tags = parseTagsQuery(req.query.tags);
       const cards = await this.getCardsUseCase.execute(tags);
@@ -44,11 +40,7 @@ export class CardController {
     }
   };
 
-  public create = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  public create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const card = await this.createCardUseCase.execute({
         module: req.body?.module,

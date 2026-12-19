@@ -8,4 +8,3 @@ export function createMetricRouter(controller: MetricController): Router {
 
   return router;
 }
-

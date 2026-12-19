@@ -43,7 +43,7 @@ describe('Card Use Cases', () => {
         module: '   ',
         metric: 'TEST_COVERAGE',
         threshold: 80,
-      })
+      }),
     ).rejects.toThrow(DomainError);
 
     await expect(
@@ -51,7 +51,7 @@ describe('Card Use Cases', () => {
         module: 'src/App.ts',
         metric: 'UNKNOWN_METRIC',
         threshold: 10,
-      })
+      }),
     ).rejects.toThrow(DomainError);
 
     await expect(
@@ -59,7 +59,7 @@ describe('Card Use Cases', () => {
         module: 'src/App.ts',
         metric: 'TEST_COVERAGE',
         threshold: 0,
-      })
+      }),
     ).rejects.toThrow(DomainError);
   });
 
@@ -80,5 +80,4 @@ describe('Card Use Cases', () => {
     const all = await getCardsUseCase.execute();
     expect(all).toHaveLength(2);
   });
-
 });

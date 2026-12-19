@@ -22,7 +22,7 @@ export class InMemoryReviewCardRepository implements ReviewCardRepository {
 
   public async findByTags(tags: string[]): Promise<ReviewCard[]> {
     return Array.from(this.cards.values()).filter((card) =>
-      card.tags.some((tag) => tags.includes(tag))
+      card.tags.some((tag) => tags.includes(tag)),
     );
   }
 }

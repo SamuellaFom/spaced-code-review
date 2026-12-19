@@ -11,11 +11,7 @@ function toMetricResponse(metric: Metric) {
 }
 
 export class MetricController {
-  public getMetrics = async (
-    _req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  public getMetrics = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const metrics = Metric.all();
       res.status(200).json(metrics.map(toMetricResponse));
