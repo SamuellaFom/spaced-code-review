@@ -1,3 +1,4 @@
+import type { ReviewApiPort } from '../../application/ports/ReviewApiPort';
 import type { components } from './swagger.types';
 import { ApiError } from './ApiError';
 
@@ -16,7 +17,7 @@ type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 const DEFAULT_API_URL = 'http://localhost:8080';
 const DEFAULT_ERROR_MESSAGE = 'Une erreur est survenue.';
 
-export class SwaggerApiClient {
+export class SwaggerApiClient implements ReviewApiPort {
   private readonly baseUrl: string;
   private readonly fetcher: Fetcher;
 
