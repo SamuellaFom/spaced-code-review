@@ -1,4 +1,5 @@
 import { ReviewCard } from "../../domain/entities/ReviewCard";
+import { ReviewCardRepository } from "../../domain/ports/ReviewCardRepository";
 
 export class GetCardsUseCase {
 

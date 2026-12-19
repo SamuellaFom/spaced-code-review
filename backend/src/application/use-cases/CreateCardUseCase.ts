@@ -1,13 +1,14 @@
+import { randomUUID } from "node:crypto";
 import { ReviewCard } from "../../domain/entities/ReviewCard";
+import { ReviewCardRepository } from "../../domain/ports/ReviewCardRepository";
 import { Metric } from "../../domain/value-objects/Metric";
 import { Threshold } from "../../domain/value-objects/Threshold";
 
 export interface CreateCardInput {
-  id: string,
-  ownerId: string,
-  modulePath: string;
+  module: string;
   metric: string;
-  thresholdValue: number;
+  threshold: number;
+  ownerId?: string,
   tags?: string[]
 }
 
@@ -17,12 +18,13 @@ export class CreateCardUseCase {
   public async execute(input: CreateCardInput): Promise<ReviewCard >{
 
     const metric = Metric.fromCode(input.metric);
-    const threshold = Threshold.create(input.thresholdValue);
+    const threshold = Threshold.create(input.threshold);
 
+    //"TODO: fixer le default-user"
     const card = ReviewCard.create({
-      id: input.id,
-      ownerId: input.ownerId,
-      module: input.modulePath,
+      id: randomUUID(),
+      ownerId: input.ownerId ?? 'default-user',
+      module: input.module,
       metric,
       threshold,
       tags: input.tags
