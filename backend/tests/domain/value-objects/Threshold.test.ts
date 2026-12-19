@@ -13,7 +13,6 @@ describe('Threshold Value Object', () => {
     const t2 = Threshold.create(10);
     const t3 = Threshold.create(1);
 
-
     expect(t1.equals(t2)).toBe(true);
     expect(t1.equals(t3)).toBe(false);
   });
@@ -30,4 +29,4 @@ describe('Threshold Value Object', () => {
     expect(() => Threshold.create(Number.NaN)).toThrow(DomainError);
     expect(() => Threshold.create(Number.POSITIVE_INFINITY)).toThrow(DomainError);
   });
-})
+});
