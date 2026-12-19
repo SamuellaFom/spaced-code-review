@@ -21,29 +21,8 @@ describe('InMemoryReviewCardRepository', () => {
     expect(await repository.findAll()).toEqual([card]);
   });
 
-  it('provides realistic cards for demos by default', async () => {
-    const cards = await new InMemoryReviewCardRepository().findAll();
-
-    expect(cards.map((card) => card.id)).toEqual([
-      'card-test-coverage',
-      'card-complexity',
-      'card-function-length',
-    ]);
-  });
-
-  it('completes a partially initialized metric registry for demo cards', async () => {
-    Metric.clearRegistry();
-    Metric.register({
-      code: 'TEST_COVERAGE',
-      label: 'Couverture de test',
-      unit: '%',
-      comparison: 'AT_LEAST',
-    });
-
-    const cards = await new InMemoryReviewCardRepository().findAll();
-
-    expect(cards).toHaveLength(3);
-    expect(Metric.all()).toHaveLength(5);
+  it('starts empty by default', async () => {
+    expect(await new InMemoryReviewCardRepository().findAll()).toEqual([]);
   });
 });
 
