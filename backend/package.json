@@ -10,7 +10,7 @@
     "dev": "tsx watch src/infrastructure/http/server.ts",
     "build": "tsc",
     "start": "node dist/infrastructure/http/server.js",
-    "generate:types": "openapi-typescript ../docs/swagger.yaml -o src/infrastructure/http/dtos/swagger.types.ts",
+    "generate:types": "openapi-typescript ../docs/swagger.yaml --default-non-nullable false -o src/infrastructure/http/dtos/swagger.types.ts",
     "test": "vitest run",
     "test:cov": "vitest run --coverage"
   },
