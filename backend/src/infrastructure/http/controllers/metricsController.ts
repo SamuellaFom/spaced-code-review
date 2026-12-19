@@ -1,13 +1,26 @@
-import type { RequestHandler } from 'express';
-import { DEFAULT_METRICS } from '../../../domain/value-objects/registerDefaultMetrics';
+import { Request, Response, NextFunction } from 'express';
+import { Metric } from '../../../domain/value-objects/Metric';
 
-export const getMetrics: RequestHandler = (_request, response) => {
-  response.status(200).json(
-    DEFAULT_METRICS.map(({ code, label, unit, comparison }) => ({
-      code,
-      label,
-      unit,
-      comparison,
-    })),
-  );
-};
+function toMetricResponse(metric: Metric) {
+  return {
+    code: metric.code,
+    label: metric.label,
+    unit: metric.unit,
+    comparison: metric.comparison,
+  };
+}
+
+export class MetricController {
+  public getMetrics = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const metrics = Metric.all();
+      res.status(200).json(metrics.map(toMetricResponse));
+    } catch (error) {
+      next(error);
+    }
+  };
+}

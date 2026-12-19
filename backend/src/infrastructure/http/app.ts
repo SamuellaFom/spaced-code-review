@@ -1,8 +1,11 @@
 import cors from 'cors';
-import express from 'express';
+import express, { Express } from 'express';
+import { AppContainer } from './container';
 import { errorHandler } from './middlewares/errorHandler';
+import { createCardRouter } from './routes/cardRoutes';
+import { createMetricRouter } from './routes/metricsRouter';
 
-export function createApp(): express.Express {
+export function createApp(container: AppContainer): Express {
   const app = express();
 
   app.use(cors());
@@ -11,6 +14,9 @@ export function createApp(): express.Express {
   app.get('/health', (_request, response) => {
     response.status(200).json({ status: 'OK' });
   });
+
+  app.use('/cards', createCardRouter(container.cardController));
+  app.use('/metrics', createMetricRouter(container.metricController));
 
   app.use(errorHandler);
   return app;

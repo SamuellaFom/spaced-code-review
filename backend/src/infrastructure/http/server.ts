@@ -1,8 +1,26 @@
+import { buildContainer } from './container';
 import { createApp } from './app';
 
-const PORT = process.env.PORT || 8080;
-const app = createApp();
+const PORT = Number(process.env.PORT) || 8080;
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+function startServer(): void {
+  const container = buildContainer();
+  const app = createApp(container);
+
+  const server = app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+
+  const shutdown = (signal: string): void => {
+    console.log(`\n${signal} reçu. Arrêt propre du serveur...`);
+    server.close(() => {
+      console.log('Serveur arrêté.');
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+startServer();
