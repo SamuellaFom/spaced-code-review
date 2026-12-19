@@ -1,34 +1,41 @@
-import { Metric } from './Metric';
+import { Metric, MetricDefinition } from './Metric';
 
-export function registerDefaultMetrics(): void {
-  Metric.register({
+export const DEFAULT_METRICS: readonly MetricDefinition[] = [
+  {
     code: 'TEST_COVERAGE',
     label: 'Couverture de test',
     unit: '%',
     comparison: 'AT_LEAST',
-  });
-  Metric.register({
+  },
+  {
     code: 'CYCLOMATIC_COMPLEXITY',
     label: 'Complexité cyclomatique maximale',
     unit: '',
     comparison: 'AT_MOST',
-  });
-  Metric.register({
+  },
+  {
     code: 'FUNCTION_LENGTH',
     label: 'Longueur maximale d’une fonction',
     unit: 'lignes',
     comparison: 'AT_MOST',
-  });
-  Metric.register({
+  },
+  {
     code: 'PARAMETER_COUNT',
     label: 'Nombre maximal de paramètres',
     unit: '',
     comparison: 'AT_MOST',
-  });
-  Metric.register({
+  },
+  {
     code: 'DUPLICATION_RATE',
     label: 'Taux de duplication',
     unit: '%',
     comparison: 'AT_MOST',
+  },
+];
+
+export function registerDefaultMetrics(): void {
+  const registeredCodes = new Set(Metric.all().map((metric) => metric.code));
+  DEFAULT_METRICS.filter((metric) => !registeredCodes.has(metric.code)).forEach((metric) => {
+    Metric.register(metric);
   });
 }

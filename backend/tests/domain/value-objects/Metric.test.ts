@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Metric } from '../../../src/domain/value-objects/Metric';
-import { registerDefaultMetrics } from '../../../src/domain/value-objects/registerDefaultMetrics'
+import { registerDefaultMetrics } from '../../../src/domain/value-objects/registerDefaultMetrics';
 import { Threshold } from '../../../src/domain/value-objects/Threshold';
 import { DomainError } from '../../../src/domain/errors/DomainError';
 
@@ -13,7 +13,13 @@ describe('Metric Value Object', () => {
   it('should return all 5 official metrics', () => {
     expect(Metric.all()).toHaveLength(5);
   });
-  
+
+  it('should register only missing default metrics', () => {
+    registerDefaultMetrics();
+
+    expect(Metric.all()).toHaveLength(5);
+  });
+
   it('should register all official metrics correctly', () => {
     const coverage = Metric.fromCode('TEST_COVERAGE');
     expect(coverage.label).toBe('Couverture de test');
@@ -33,7 +39,7 @@ describe('Metric Value Object', () => {
         label: 'Doublon',
         unit: '%',
         comparison: 'AT_LEAST',
-      })
+      }),
     ).toThrow(DomainError);
   });
 
