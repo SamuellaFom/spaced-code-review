@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import { Metric } from '../../../domain/value-objects/Metric';
+import { MetricDefinition } from '../../../domain/value-objects/Metric';
+import { DEFAULT_METRICS } from '../../../domain/value-objects/registerDefaultMetrics';
 
-function toMetricResponse(metric: Metric) {
+function toMetricResponse(metric: MetricDefinition) {
   return {
     code: metric.code,
     label: metric.label,
@@ -13,8 +14,7 @@ function toMetricResponse(metric: Metric) {
 export class MetricController {
   public getMetrics = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const metrics = Metric.all();
-      res.status(200).json(metrics.map(toMetricResponse));
+      res.status(200).json(DEFAULT_METRICS.map(toMetricResponse));
     } catch (error) {
       next(error);
     }
