@@ -1,9 +1,6 @@
-/** A calendar date encoded as YYYY-MM-DD, without a time or timezone. */
-export type DateOnly = string;
+import type { CalendarDate } from '../value-objects/CalendarDate';
 
-/**
- * Provides the business date without coupling the domain to the system clock.
- */
+/** Provides the business date without coupling the domain to the system clock. */
 export interface ClockPort {
-  today(): DateOnly;
+  today(): CalendarDate;
 }
