@@ -11,7 +11,6 @@ import { createApp } from '../../src/infrastructure/http/app';
 import { errorHandler } from '../../src/infrastructure/http/middlewares/errorHandler';
 
 describe('error handler HTTP integration', () => {
-
   let app: Express;
 
   beforeEach(() => {
