@@ -74,6 +74,50 @@ describe('SwaggerApiClient', () => {
     });
   });
 
+  it('uses VITE_API_URL to reach the backend when it is defined', async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse([]));
+    vi.stubEnv('VITE_API_URL', 'https://examiner.example/');
+
+    await new SwaggerApiClient(undefined, fetcher).getMetrics();
+
+    expect(fetcher).toHaveBeenCalledWith('https://examiner.example/metrics', {
+      method: undefined,
+      headers: undefined,
+      body: undefined,
+    });
+  });
+
+  it('returns the body sent by the backend', async () => {
+    const cards = [
+      {
+        id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+        module: 'src/order/OrderService.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: 80,
+        tags: ['back'],
+        level: 'LEVEL_1',
+        lastReviewDate: null,
+      },
+    ];
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse(cards));
+    const client = new SwaggerApiClient('https://api.example', fetcher);
+
+    await expect(client.getCards()).resolves.toEqual(cards);
+  });
+
+  it('starts a review session without a body when no date is given', async () => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse({ date: '2026-12-16', cards: [] }));
+    const client = new SwaggerApiClient('https://api.example', fetcher);
+
+    await client.startReviewSession();
+
+    expect(fetcher).toHaveBeenCalledWith('https://api.example/review-sessions', {
+      method: 'POST',
+      headers: undefined,
+      body: undefined,
+    });
+  });
+
   it('encapsulates card creation, session start, and measure evaluation', async () => {
     const fetcher = vi.fn(() => Promise.resolve(jsonResponse({})));
     const client = new SwaggerApiClient('https://api.example', fetcher);
