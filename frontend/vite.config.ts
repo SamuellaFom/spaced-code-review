@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -8,4 +9,11 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  test: {
+    // Type tests (*.test-d.ts) check that the front models stay equal to the Swagger contract.
+    typecheck: {
+      enabled: true,
+      tsconfig: './tsconfig.test.json',
+    },
+  },
 })
