@@ -1,4 +1,3 @@
-import { Metric } from '../../domain/value-objects/Metric';
 import { registerDefaultMetrics } from '../../domain/value-objects/registerDefaultMetrics';
 import { InMemoryReviewCardRepository } from '../persistence/in-memory/InMemoryReviewCardRepository';
 import { CreateCardUseCase } from '../../application/use-cases/CreateCardUseCase';
@@ -13,9 +12,7 @@ export interface AppContainer {
 }
 
 export function buildContainer(): AppContainer {
-  if (Metric.all().length === 0) {
-    registerDefaultMetrics();
-  }
+  registerDefaultMetrics();
 
   const cardRepository = new InMemoryReviewCardRepository();
 
