@@ -6,8 +6,16 @@ import { InMemoryReviewSessionRepository } from '../../../../src/infrastructure/
 describe('InMemoryReviewSessionRepository', () => {
   it('finds sessions by date and returns the latest one', async () => {
     const repository = new InMemoryReviewSessionRepository();
-    const first = ReviewSession.restore({ date: CalendarDate.parse('2026-12-15'), proposedCardIds: [], reviewedCardIds: [] });
-    const latest = ReviewSession.restore({ date: CalendarDate.parse('2026-12-16'), proposedCardIds: [], reviewedCardIds: [] });
+    const first = ReviewSession.restore({
+      date: CalendarDate.parse('2026-12-15'),
+      proposedCardIds: [],
+      reviewedCardIds: [],
+    });
+    const latest = ReviewSession.restore({
+      date: CalendarDate.parse('2026-12-16'),
+      proposedCardIds: [],
+      reviewedCardIds: [],
+    });
     await repository.save(latest);
     await repository.save(first);
 

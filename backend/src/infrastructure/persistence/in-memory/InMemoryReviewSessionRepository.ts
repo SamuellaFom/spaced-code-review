@@ -14,6 +14,9 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
   }
 
   public async findLatest(): Promise<ReviewSession | null> {
-    return [...this.sessions.values()].sort((first, second) => second.date.daysSince(first.date))[0] ?? null;
+    return (
+      [...this.sessions.values()].sort((first, second) => second.date.daysSince(first.date))[0] ??
+      null
+    );
   }
 }
