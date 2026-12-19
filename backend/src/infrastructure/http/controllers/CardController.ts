@@ -1,18 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { CreateCardUseCase } from '../../../application/use-cases/CreateCardUseCase';
 import { GetCardsUseCase } from '../../../application/use-cases/GetCardsUseCase';
-import { ReviewCard } from '../../../domain/entities/ReviewCard';
-
-function toCardResponse(card: ReviewCard) {
-  return {
-    id: card.id,
-    module: card.module,
-    metric: card.metric.code,
-    threshold: card.threshold.value,
-    level: card.level.code,
-    tags: card.tags,
-  };
-}
+import { toCardDto } from '../dtos/CardMapper';
 
 function parseTagsQuery(rawTags: unknown): string[] | undefined {
   if (Array.isArray(rawTags)) {
@@ -34,7 +23,7 @@ export class CardController {
     try {
       const tags = parseTagsQuery(req.query.tags);
       const cards = await this.getCardsUseCase.execute(tags);
-      res.status(200).json(cards.map(toCardResponse));
+      res.status(200).json(cards.map(toCardDto));
     } catch (error) {
       next(error);
     }
@@ -49,7 +38,7 @@ export class CardController {
         tags: req.body?.tags,
       });
 
-      res.status(201).json(toCardResponse(card));
+      res.status(201).json(toCardDto(card));
     } catch (error) {
       next(error);
     }
