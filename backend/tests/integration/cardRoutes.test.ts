@@ -64,6 +64,48 @@ describe('Card HTTP Routes (/cards)', () => {
       expect(response.body).toEqual({ message: expect.any(String) });
     });
 
+    it('should return 400 with a message when the module is missing', async () => {
+      const response = await postCard({ metric: 'TEST_COVERAGE', threshold: 80 });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when the threshold is not a number', async () => {
+      const response = await postCard({
+        module: 'src/A.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: '80',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when tags is a string instead of a list', async () => {
+      const response = await postCard({
+        module: 'src/A.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: 80,
+        tags: 'x',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it('should return 400 with a message when tags contains non-string values', async () => {
+      const response = await postCard({
+        module: 'src/A.ts',
+        metric: 'TEST_COVERAGE',
+        threshold: 80,
+        tags: [1, 2],
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
     it('should return 400 with a message when the body is empty', async () => {
       const response = await postCard({});
 
