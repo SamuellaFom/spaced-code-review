@@ -43,12 +43,12 @@ describe('Metric HTTP Routes (/metrics)', () => {
     expect(response.body).toEqual(EXPECTED_METRICS);
   });
 
-  /**it('does not expose custom metrics added to the registry', async () => {
+  it('does not expose custom metrics added to the registry', async () => {
     Metric.register({ code: 'CUSTOM', label: 'Perso', unit: '', comparison: 'AT_MOST' });
 
     const response = await request(app).get('/metrics');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(EXPECTED_METRICS);
-  });**/
+  });
 });
