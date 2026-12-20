@@ -191,7 +191,7 @@ export interface components {
        * @description Dérogation — la fiche est considérée conforme quelle que soit la mesure.
        * @default false
        */
-      forceConformity: boolean;
+      forceConformity?: boolean;
     };
     ReviewOutcome: {
       card: components['schemas']['Card'];

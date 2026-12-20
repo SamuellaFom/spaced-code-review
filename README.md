@@ -54,3 +54,27 @@ cd frontend
 npm test          # Lance les tests
 npm run test:cov  # Lance les tests avec calcul de la couverture
 ```
+
+## Conformité au contrat Swagger
+
+Le front et le back doivent respecter `docs/swagger.yaml` à la lettre : le front sera branché sur le back de l'examinateur, et inversement.
+
+### Backend : valider les réponses dans les tests
+Le helper `expectToMatchSwagger` (`backend/tests/support/swaggerContract.ts`) vérifie qu'une réponse Supertest respecte le Swagger. Il contrôle que la route existe, que le code HTTP est documenté, que la réponse est en JSON quand le contrat l'attend, et que le corps correspond au schéma (champs obligatoires, enums, `uuid`, `date`…).
+
+```ts
+import { expectToMatchSwagger } from '../support/swaggerContract';
+
+const response = await request(app).post('/cards').send(card);
+
+expect(response.status).toBe(201);
+expectToMatchSwagger(response);
+```
+
+### Frontend : développer contre un faux back (Prism)
+```bash
+cd frontend
+npm run mock:api  # Faux back généré depuis le Swagger sur http://localhost:8080
+npm run dev       # Dans un autre terminal
+```
+Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne respecte pas le contrat. Pour tester un cas d'erreur, il suffit d'ajouter l'en-tête `Prefer: code=404` (ou `409`, `400`) à la requête.
