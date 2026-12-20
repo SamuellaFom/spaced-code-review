@@ -37,7 +37,34 @@ npm run dev
 cd frontend
 npm run dev
 ```
-*(Pour connecter le front à un autre serveur back, définir la variable d'environnement `VITE_API_URL`.)*
+### Brancher le front sur un autre back
+Le front appelle le back défini par la variable `VITE_API_URL` (par défaut `http://localhost:8080`). Il n'appelle que les endpoints du Swagger.
+
+```bash
+cd frontend
+cp .env.example .env.local   # puis changer VITE_API_URL dans .env.local
+npm run dev
+```
+
+Ou directement en ligne de commande : `VITE_API_URL=http://autre-serveur:8080 npm run dev`.
+
+Vite lit la variable au démarrage de `npm run dev` et l'inscrit dans les fichiers au moment de `npm run build` : il faut relancer la commande après l'avoir changée. Avec Docker Compose, elle se règle dans `docker-compose.yml` (service `frontend`).
+
+## Architecture du frontend
+
+```
+frontend/src/
+├── domain/               Modèles du front (Card, Metric, Evaluation…), sans React ni type généré
+├── application/
+│   └── ports/            ReviewApiPort : ce dont le front a besoin du back
+└── infrastructure/
+    ├── api/              SwaggerApiClient (implémente ReviewApiPort), ApiError, types générés
+    └── ui/               Composants React
+```
+
+* Le reste du front ne dépend que de `ReviewApiPort`. `SwaggerApiClient` en est l'implémentation HTTP ; dans les tests, on peut lui substituer un faux client.
+* Une erreur du back est rejetée sous forme d'`ApiError`, avec le `message` renvoyé par le serveur et le code HTTP (`status`).
+* Les modèles de `domain/` sont écrits à la main. Le test `tests/domain/models.contract.test-d.ts` vérifie qu'ils restent identiques aux schémas du Swagger : si le Swagger change, `npm test` échoue jusqu'à leur mise à jour (après `npm run generate:types`).
 
 ## Exécution des tests et couverture
 
