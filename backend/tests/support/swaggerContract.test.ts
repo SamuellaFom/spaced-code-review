@@ -106,6 +106,20 @@ describe('expectToMatchSwagger', () => {
 
     expect(() => expectToMatchSwagger(response)).toThrow('le Swagger attend application/json');
   });
+
+  it('rejects a JSON media type other than application/json, even with a valid body', async () => {
+    const app = express();
+    app.get('/cards', (_request: Request, response: Response) => {
+      response
+        .status(200)
+        .type('application/json-patch+json')
+        .send(JSON.stringify([VALID_CARD]));
+    });
+
+    const response = await request(app).get('/cards');
+
+    expect(() => expectToMatchSwagger(response)).toThrow('le Swagger attend application/json');
+  });
 });
 
 function appResponding(

@@ -50,7 +50,7 @@ export function expectToMatchSwagger(response: Response): void {
   }
 
   const contentType = String(response.headers['content-type'] ?? '');
-  if (!contentType.includes(JSON_MEDIA_TYPE)) {
+  if (mediaTypeOf(contentType) !== JSON_MEDIA_TYPE) {
     throw new Error(
       `${operation.label} ${status} : le Swagger attend ${JSON_MEDIA_TYPE}, reçu "${contentType}".`,
     );
@@ -185,6 +185,11 @@ function toFormatFunction(format: unknown): (value: string) => boolean {
     return (value) => format(value) === true;
   }
   throw new Error(`Format de validation non pris en charge : ${String(format)}.`);
+}
+
+/** `application/json; charset=utf-8` → `application/json` (parameters such as charset are ignored). */
+function mediaTypeOf(contentType: string): string {
+  return contentType.split(';', 1)[0].trim().toLowerCase();
 }
 
 function isHttpMethod(method: string): method is HttpMethod {
