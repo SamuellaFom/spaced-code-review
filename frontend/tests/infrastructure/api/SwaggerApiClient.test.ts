@@ -166,14 +166,18 @@ describe('SwaggerApiClient', () => {
     const fetcher = vi.fn().mockResolvedValue(jsonResponse({ error: 'unexpected' }, 500));
     const client = new SwaggerApiClient('https://api.example', fetcher);
 
-    await expect(client.getMetrics()).rejects.toEqual(new ApiError('Une erreur est survenue.', 500));
+    await expect(client.getMetrics()).rejects.toEqual(
+      new ApiError('Une erreur est survenue.', 500),
+    );
   });
 
   it('uses a safe message when an error response has no JSON body', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response('Gateway failure', { status: 502 }));
     const client = new SwaggerApiClient('https://api.example', fetcher);
 
-    await expect(client.getMetrics()).rejects.toEqual(new ApiError('Une erreur est survenue.', 502));
+    await expect(client.getMetrics()).rejects.toEqual(
+      new ApiError('Une erreur est survenue.', 502),
+    );
   });
 });
 
