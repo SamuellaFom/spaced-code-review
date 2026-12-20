@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CardReviewItem } from '../../../src/infrastructure/ui/components/CardReviewItem';
+import { ApiError } from '../../../src/infrastructure/api/ApiError';
 import { COVERAGE_CARD, createFakeReviewApi } from '../../doubles/fakeReviewApi';
 
 async function typeMeasure(value: string): Promise<void> {
@@ -32,5 +33,36 @@ describe('CardReviewItem', () => {
     render(<CardReviewItem card={COVERAGE_CARD} api={createFakeReviewApi()} />);
 
     expect(screen.getByRole('button', { name: 'Prévisualiser l’écart' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Valider la revue' })).toBeDisabled();
+  });
+
+  it('should review the card with the waiver and show the new level', async () => {
+    const api = createFakeReviewApi();
+    render(<CardReviewItem card={COVERAGE_CARD} api={api} />);
+
+    await typeMeasure('70');
+    await userEvent.click(screen.getByLabelText('Forcer la conformité (dérogation)'));
+    await userEvent.click(screen.getByRole('button', { name: 'Valider la revue' }));
+
+    expect(
+      await screen.findByText('Revue enregistrée : Niveau 1 → Niveau 2 (dérogation)'),
+    ).toBeInTheDocument();
+    expect(api.reviewCard).toHaveBeenCalledWith('card-1', {
+      measuredValue: 70,
+      forceConformity: true,
+    });
+    expect(screen.queryByRole('button', { name: 'Valider la revue' })).not.toBeInTheDocument();
+  });
+
+  it('should show the server message when the review is refused', async () => {
+    const api = createFakeReviewApi({
+      reviewCard: vi.fn().mockRejectedValue(new ApiError('La fiche a déjà été revue.', 400)),
+    });
+    render(<CardReviewItem card={COVERAGE_CARD} api={api} />);
+
+    await typeMeasure('70');
+    await userEvent.click(screen.getByRole('button', { name: 'Valider la revue' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('La fiche a déjà été revue.');
   });
 });
