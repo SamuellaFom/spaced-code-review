@@ -74,4 +74,13 @@ describe('POST /review-sessions', () => {
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ message: expect.any(String) });
   });
+
+  it('should return 400 when the date is before the last session', async () => {
+    await startSession({ date: '2026-12-22' });
+
+    const response = await startSession({ date: '2026-12-21' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toContain('postérieure à la dernière session');
+  });
 });
