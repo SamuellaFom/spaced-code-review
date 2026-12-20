@@ -7,6 +7,10 @@ import { DomainError } from '../../../domain/errors/DomainError';
 import { toReviewSessionDto } from '../dtos/ReviewSessionMapper';
 
 function parseStartSessionBody(body: unknown): StartReviewSessionInput {
+  if (Array.isArray(body)) {
+    throw new DomainError('Le corps de la requête doit être un objet JSON.');
+  }
+
   const { date } = (body ?? {}) as Record<string, unknown>;
 
   if (date !== undefined && typeof date !== 'string') {
