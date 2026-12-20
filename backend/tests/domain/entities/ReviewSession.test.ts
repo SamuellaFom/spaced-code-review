@@ -104,6 +104,23 @@ describe('ReviewSession', () => {
         }),
       ).toThrow(DomainError);
     });
+
+    it('should explain that the date must come after the previous session', () => {
+      const dayJPlusOne = ReviewSession.start({
+        date: TOMORROW,
+        cards: [],
+        policy: policyDueFor(),
+      });
+
+      expect(() =>
+        ReviewSession.start({
+          date: TODAY,
+          cards: [],
+          policy: policyDueFor(),
+          previousSession: dayJPlusOne,
+        }),
+      ).toThrow(`doit être postérieure à la dernière session (${TOMORROW.toString()})`);
+    });
   });
 
   describe('recordReview', () => {
