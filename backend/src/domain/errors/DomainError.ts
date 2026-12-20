@@ -22,6 +22,14 @@ export class ReviewSessionAlreadyStartedError extends DomainError {
   }
 }
 
+/** A card cannot be reviewed before any review session has been started. */
+export class NoReviewSessionStartedError extends DomainError {
+  constructor() {
+    super("Aucune session de revue n'a été démarrée.");
+    this.name = 'NoReviewSessionStartedError';
+  }
+}
+
 /** A card cannot be reviewed when it was not proposed by the current session. */
 export class ReviewCardNotInSessionError extends DomainError {
   constructor(cardId: string) {

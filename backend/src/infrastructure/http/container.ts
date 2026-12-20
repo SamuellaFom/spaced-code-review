@@ -43,7 +43,7 @@ export function buildContainer({
   const createCardUseCase = new CreateCardUseCase(cardRepository, currentUser);
   const getCardsUseCase = new GetCardsUseCase(cardRepository);
   const evaluateCardMeasureUseCase = new EvaluateCardMeasureUseCase(cardRepository);
-  const reviewCardUseCase = new ReviewCardUseCase(cardRepository, sessionRepository, clock);
+  const reviewCardUseCase = new ReviewCardUseCase(cardRepository, sessionRepository);
   const startReviewSessionUseCase = new StartReviewSessionUseCase(
     cardRepository,
     sessionRepository,

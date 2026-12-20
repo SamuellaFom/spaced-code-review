@@ -4,8 +4,8 @@ import { ReviewCard } from '../../../src/domain/entities/ReviewCard';
 import { ReviewSession } from '../../../src/domain/entities/ReviewSession';
 import {
   DomainError,
+  NoReviewSessionStartedError,
   ReviewCardNotFoundError,
-  ReviewCardNotInSessionError,
 } from '../../../src/domain/errors/DomainError';
 import { CalendarDate } from '../../../src/domain/value-objects/CalendarDate';
 import { Level } from '../../../src/domain/value-objects/Level';
@@ -14,10 +14,9 @@ import { registerDefaultMetrics } from '../../../src/domain/value-objects/regist
 import { Threshold } from '../../../src/domain/value-objects/Threshold';
 import { InMemoryReviewCardRepository } from '../../../src/infrastructure/persistence/in-memory/InMemoryReviewCardRepository';
 import { InMemoryReviewSessionRepository } from '../../../src/infrastructure/persistence/in-memory/InMemoryReviewSessionRepository';
-import { FixedClock } from '../../doubles/FixedClock';
 
-const TODAY = CalendarDate.parse('2026-12-21');
-const YESTERDAY = CalendarDate.parse('2026-12-20');
+const FIRST_DAY = CalendarDate.parse('2026-12-21');
+const NEXT_DAY = CalendarDate.parse('2026-12-22');
 
 function levelThreeCard(id: string): ReviewCard {
   return ReviewCard.restore({
@@ -53,15 +52,15 @@ describe('ReviewCardUseCase', () => {
       levelThreeCard('not-proposed'),
     ]);
     sessions = new InMemoryReviewSessionRepository();
-    await sessions.save(sessionOn(TODAY));
-    useCase = new ReviewCardUseCase(cards, sessions, new FixedClock(TODAY));
+    await sessions.save(sessionOn(FIRST_DAY));
+    useCase = new ReviewCardUseCase(cards, sessions);
   });
 
   async function expectNothingSaved(cardId: string): Promise<void> {
     const card = await cards.findById(cardId);
     expect(card?.level.code).toBe('LEVEL_3');
     expect(card?.lastReviewDate).toBeNull();
-    expect((await sessions.findByDate(TODAY))?.reviewedCardIds ?? []).toEqual([]);
+    expect((await sessions.findByDate(FIRST_DAY))?.reviewedCardIds ?? []).toEqual([]);
   }
 
   it.each([
@@ -95,33 +94,37 @@ describe('ReviewCardUseCase', () => {
     const card = await cards.findById('proposed');
     expect(card?.level.code).toBe('LEVEL_4');
     expect(card?.lastReviewDate).toBe('2026-12-21');
-    expect((await sessions.findByDate(TODAY))?.reviewedCardIds).toEqual(['proposed']);
+    expect((await sessions.findByDate(FIRST_DAY))?.reviewedCardIds).toEqual(['proposed']);
   });
 
   it('rejects an unknown card, even when no session is started', async () => {
-    const withoutSession = new ReviewCardUseCase(
-      cards,
-      new InMemoryReviewSessionRepository(),
-      new FixedClock(TODAY),
-    );
+    const withoutSession = new ReviewCardUseCase(cards, new InMemoryReviewSessionRepository());
 
     await expect(
       withoutSession.execute({ cardId: 'missing', measuredValue: 8 }),
     ).rejects.toBeInstanceOf(ReviewCardNotFoundError);
   });
 
-  it("rejects the review when only yesterday's session exists", async () => {
-    const pastSessions = new InMemoryReviewSessionRepository();
-    await pastSessions.save(sessionOn(YESTERDAY));
-    const withPastSession = new ReviewCardUseCase(cards, pastSessions, new FixedClock(TODAY));
+  it('rejects the review when no session was ever started', async () => {
+    const withoutSession = new ReviewCardUseCase(cards, new InMemoryReviewSessionRepository());
 
     await expect(
-      withPastSession.execute({ cardId: 'proposed', measuredValue: 8 }),
-    ).rejects.toBeInstanceOf(ReviewCardNotInSessionError);
+      withoutSession.execute({ cardId: 'proposed', measuredValue: 8 }),
+    ).rejects.toBeInstanceOf(NoReviewSessionStartedError);
     await expectNothingSaved('proposed');
   });
 
-  it("rejects a card that today's session does not propose", async () => {
+  it('records the review in the latest session and dates it from that session', async () => {
+    await sessions.save(sessionOn(NEXT_DAY));
+
+    const result = await useCase.execute({ cardId: 'proposed', measuredValue: 8 });
+
+    expect(result.card.lastReviewDate).toBe('2026-12-22');
+    expect((await sessions.findByDate(NEXT_DAY))?.reviewedCardIds).toEqual(['proposed']);
+    expect((await sessions.findByDate(FIRST_DAY))?.reviewedCardIds).toEqual([]);
+  });
+
+  it('rejects a card that the session does not propose', async () => {
     await expect(
       useCase.execute({ cardId: 'not-proposed', measuredValue: 8 }),
     ).rejects.toBeInstanceOf(DomainError);

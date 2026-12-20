@@ -86,6 +86,16 @@ describe('PATCH /cards/{cardId}/review', () => {
     });
   });
 
+  it('reviews a card of a session started at a simulated date', async () => {
+    await request(app).post('/review-sessions').send({ date: '2026-12-25' });
+
+    const response = await review(cardId, { measuredValue: 8 });
+
+    expect(response.status).toBe(200);
+    expectToMatchSwagger(response);
+    expect(response.body.card.lastReviewDate).toBe('2026-12-25');
+  });
+
   it('returns 404 when the card does not exist', async () => {
     const response = await review(UNKNOWN_ID, { measuredValue: 8 });
 
@@ -94,11 +104,12 @@ describe('PATCH /cards/{cardId}/review', () => {
     expect(response.body).toEqual({ message: expect.any(String) });
   });
 
-  it('returns 400 when no session is started today', async () => {
+  it('returns 400 with an explicit message when no session was started', async () => {
     const response = await review(cardId, { measuredValue: 8 });
 
     expect(response.status).toBe(400);
     expectToMatchSwagger(response);
+    expect(response.body.message).toBe("Aucune session de revue n'a été démarrée.");
   });
 
   it('returns 400 when the card was created after the session started', async () => {
