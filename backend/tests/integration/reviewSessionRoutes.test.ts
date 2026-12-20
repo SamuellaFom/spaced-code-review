@@ -6,6 +6,7 @@ import { Metric } from '../../src/domain/value-objects/Metric';
 import { createApp } from '../../src/infrastructure/http/app';
 import { buildContainer } from '../../src/infrastructure/http/container';
 import { FixedClock } from '../doubles/FixedClock';
+import { expectToMatchSwagger } from '../support/swaggerContract';
 
 describe('POST /review-sessions', () => {
   let app: Express;
@@ -29,6 +30,7 @@ describe('POST /review-sessions', () => {
     const response = await startSession();
 
     expect(response.status).toBe(201);
+    expectToMatchSwagger(response);
     expect(response.body.date).toBe('2026-12-21');
     expect(response.body.cards).toEqual([created.body]);
   });
@@ -37,6 +39,7 @@ describe('POST /review-sessions', () => {
     const response = await startSession();
 
     expect(response.status).toBe(201);
+    expectToMatchSwagger(response);
     expect(response.body).toEqual({ date: '2026-12-21', cards: [] });
   });
 
@@ -44,6 +47,7 @@ describe('POST /review-sessions', () => {
     const response = await startSession({ date: '2026-12-22' });
 
     expect(response.status).toBe(201);
+    expectToMatchSwagger(response);
     expect(response.body.date).toBe('2026-12-22');
   });
 
@@ -53,6 +57,7 @@ describe('POST /review-sessions', () => {
     const response = await startSession();
 
     expect(response.status).toBe(409);
+    expectToMatchSwagger(response);
     expect(response.body).toEqual({ message: expect.any(String) });
   });
 
