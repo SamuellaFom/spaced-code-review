@@ -71,7 +71,9 @@ export class ReviewSession {
 
   private static ensureAfterPreviousSession(date: CalendarDate, previous?: ReviewSession): void {
     if (previous && !previous.date.isBefore(date)) {
-      throw new DomainError('Une session de revue a déjà été réalisée pour cette date.');
+      throw new DomainError(
+        `La session du ${date.toString()} doit être postérieure à la dernière session (${previous.date.toString()}).`,
+      );
     }
   }
 }
