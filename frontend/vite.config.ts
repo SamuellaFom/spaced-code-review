@@ -14,6 +14,7 @@ export default defineConfig({
     css: true,
     typecheck: {
       enabled: true,
+      tsconfig: './tsconfig.test.json',
     },
     coverage: {
       provider: 'v8',
