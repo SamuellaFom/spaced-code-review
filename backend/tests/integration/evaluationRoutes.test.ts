@@ -5,6 +5,7 @@ import { Metric } from '../../src/domain/value-objects/Metric';
 import { registerDefaultMetrics } from '../../src/domain/value-objects/registerDefaultMetrics';
 import { createApp } from '../../src/infrastructure/http/app';
 import { buildContainer } from '../../src/infrastructure/http/container';
+import { expectToMatchSwagger } from '../support/swaggerContract';
 
 describe('POST /cards/{cardId}/evaluation', () => {
   let app: Express;
@@ -33,6 +34,7 @@ describe('POST /cards/{cardId}/evaluation', () => {
     const response = await evaluate(cardId, { measuredValue: 8 });
 
     expect(response.status).toBe(200);
+    expectToMatchSwagger(response);
     expect(response.body).toEqual({
       measuredValue: 8,
       threshold: 10,
@@ -42,10 +44,19 @@ describe('POST /cards/{cardId}/evaluation', () => {
     });
   });
 
+  it('accepts a measure of zero', async () => {
+    const response = await evaluate(cardId, { measuredValue: 0 });
+
+    expect(response.status).toBe(200);
+    expectToMatchSwagger(response);
+    expect(response.body.measuredValue).toBe(0);
+  });
+
   it('returns the deviation rate as a fraction', async () => {
     const response = await evaluate(cardId, { measuredValue: 12 });
 
     expect(response.status).toBe(200);
+    expectToMatchSwagger(response);
     expect(response.body.conformity).toBe('MINOR_DEVIATION');
     expect(response.body.deviationRate).toBeCloseTo(0.2);
   });
@@ -63,6 +74,7 @@ describe('POST /cards/{cardId}/evaluation', () => {
     const response = await evaluate('3fa85f64-5717-4562-b3fc-2c963f66afa6', { measuredValue: 8 });
 
     expect(response.status).toBe(404);
+    expectToMatchSwagger(response);
     expect(response.body).toEqual({ message: expect.any(String) });
   });
 
@@ -74,6 +86,14 @@ describe('POST /cards/{cardId}/evaluation', () => {
     const response = await evaluate(cardId, body);
 
     expect(response.status).toBe(400);
+    expectToMatchSwagger(response);
     expect(response.body).toEqual({ message: expect.any(String) });
+  });
+
+  it('returns 400 when the request has no body', async () => {
+    const response = await request(app).post(`/cards/${cardId}/evaluation`);
+
+    expect(response.status).toBe(400);
+    expectToMatchSwagger(response);
   });
 });

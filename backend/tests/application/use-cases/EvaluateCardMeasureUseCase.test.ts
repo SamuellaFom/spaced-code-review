@@ -54,6 +54,13 @@ describe('EvaluateCardMeasureUseCase', () => {
     expect(stored?.lastReviewDate).toBeNull();
   });
 
+  it('accepts a measure of zero', async () => {
+    const evaluation = await useCase.execute('card-1', 0);
+
+    expect(evaluation.measuredValue).toBe(0);
+    expect(evaluation.conformity).toBe('CONFORM');
+  });
+
   it('rejects an unknown card with ReviewCardNotFoundError', async () => {
     await expect(useCase.execute('missing', 8)).rejects.toThrow(ReviewCardNotFoundError);
   });
