@@ -4,6 +4,7 @@ import { AppContainer } from './container';
 import { errorHandler } from './middlewares/errorHandler';
 import { createCardRouter } from './routes/cardRoutes';
 import { createMetricRouter } from './routes/metricsRouter';
+import { createReviewSessionRouter } from './routes/reviewSessionRoutes';
 
 export function createApp(container: AppContainer): Express {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp(container: AppContainer): Express {
 
   app.use('/cards', createCardRouter(container.cardController));
   app.use('/metrics', createMetricRouter(container.metricController));
+  app.use('/review-sessions', createReviewSessionRouter(container.reviewSessionController));
 
   app.use(errorHandler);
   return app;
