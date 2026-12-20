@@ -83,4 +83,11 @@ describe('POST /review-sessions', () => {
     expect(response.status).toBe(400);
     expect(response.body.message).toContain('postérieure à la dernière session');
   });
+
+  it('should return 400 when the body is a JSON array', async () => {
+    const response = await startSession([]);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: expect.any(String) });
+  });
 });
