@@ -3,6 +3,7 @@ import { InMemoryReviewCardRepository } from '../persistence/in-memory/InMemoryR
 import { CreateCardUseCase } from '../../application/use-cases/CreateCardUseCase';
 import { EvaluateCardMeasureUseCase } from '../../application/use-cases/EvaluateCardMeasureUseCase';
 import { GetCardsUseCase } from '../../application/use-cases/GetCardsUseCase';
+import { ReviewCardUseCase } from '../../application/use-cases/ReviewCardUseCase';
 import { StartReviewSessionUseCase } from '../../application/use-cases/StartReviewSessionUseCase';
 import { ClockPort } from '../../domain/ports/ClockPort';
 import { FixedCalendarSchedulingPolicy } from '../../domain/services/FixedCalendarSchedulingPolicy';
@@ -42,6 +43,7 @@ export function buildContainer({
   const createCardUseCase = new CreateCardUseCase(cardRepository, currentUser);
   const getCardsUseCase = new GetCardsUseCase(cardRepository);
   const evaluateCardMeasureUseCase = new EvaluateCardMeasureUseCase(cardRepository);
+  const reviewCardUseCase = new ReviewCardUseCase(cardRepository, sessionRepository, clock);
   const startReviewSessionUseCase = new StartReviewSessionUseCase(
     cardRepository,
     sessionRepository,
@@ -51,7 +53,7 @@ export function buildContainer({
 
   const cardController = new CardController(createCardUseCase, getCardsUseCase);
   const metricController = new MetricController();
-  const reviewController = new ReviewController(evaluateCardMeasureUseCase);
+  const reviewController = new ReviewController(evaluateCardMeasureUseCase, reviewCardUseCase);
   const reviewSessionController = new ReviewSessionController(startReviewSessionUseCase);
   return {
     cardController,
