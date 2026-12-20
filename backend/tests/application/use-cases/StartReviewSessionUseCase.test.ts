@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { StartReviewSessionUseCase } from '../../../src/application/use-cases/StartReviewSessionUseCase.ts';
+import { StartReviewSessionUseCase } from '../../../src/application/use-cases/StartReviewSessionUseCase';
 import { ReviewCard } from '../../../src/domain/entities/ReviewCard';
 import {
   DomainError,
