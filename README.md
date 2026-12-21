@@ -2,7 +2,7 @@
 
 Application web full-stack de planification de revues de code par **répétition espacée** (suite de Fibonacci), conçue selon les principes **SOLID**, le **DDD** et l'**Architecture Hexagonale**.
 
-Équipe : **Samuella**, **Linerol**, **Yohan**.
+Équipe : **Samuella**, **Linerol**, **Johan**.
 
 ---
 
@@ -13,6 +13,7 @@ Application web full-stack de planification de revues de code par **répétition
 - **Écart** : `|mesure - seuil| / seuil` — mineur (`<= 20 %` : -1 niveau), majeur (`> 20 %` : retour au niveau 1), dérogation (`forceConformity`).
 - **Stabilisation** : une fiche conforme au niveau 6 sort du système.
 - **Sessions** : une session par jour ; les fiches non évaluées sont reproposées à la suivante.
+- **Calendrier fixe** : le jour 1 est la date de démarrage du serveur. Une fiche est proposée les jours multiples du délai de son niveau. **3 fiches de démo** sont chargées au démarrage.
 - **Tags** : ajout et filtrage des fiches par tags personnalisés.
 
 ---
@@ -24,6 +25,22 @@ Le projet suit une **Architecture Hexagonale** : le domaine (`ReviewCard`, `Revi
 ![Vue d'ensemble](docs/architecture/1-vue-ensemble.png)
 
 Pour le détail complet (modèle du domaine, séquence de revue, design utilisateurs/notifications, responsabilités par brique et justifications des choix), consultez le **[README d'architecture](docs/architecture/README.md)** (et le fichier source `docs/architecture/architecture.drawio`).
+
+### Architecture du frontend
+
+Le frontend découple également la logique applicative de l'API HTTP afin de faciliter les tests et la connexion à un autre backend :
+
+- **Port `ReviewApiPort`** : interface utilisée par les pages et composants React (`TagFilter`, `CardForm`, `CardTable`, `CardsPage`) — aucun appel `fetch` direct dans l'UI.
+- **Adaptateur `SwaggerApiClient`** : implémentation HTTP de `ReviewApiPort` basée sur le contrat `docs/swagger.yaml`.
+- **Test de contrat des modèles** : les modèles du frontend sont alignés sur le contrat Swagger et vérifiés par les tests afin de garantir qu'un changement d'API ou un autre backend conforme au contrat fonctionne sans erreur.
+
+---
+
+## Prérequis
+
+- **Node.js 22**
+- **npm 10 ou plus**
+- **Docker et Docker Compose** (optionnel)
 
 ---
 
@@ -126,6 +143,13 @@ cd backend
 PORT=3000 npm run dev
 ```
 
+> **Important :** pensez à lancer aussi le frontend avec `VITE_API_URL=http://localhost:3000`, sinon il continuera d'appeler le port `8080`.
+
+```bash
+cd frontend
+VITE_API_URL=http://localhost:3000 npm run dev
+```
+
 ---
 
 ## Exécution des tests et calcul de la couverture
@@ -145,4 +169,34 @@ cd frontend
 npm test
 npm run test:cov
 npm run build
+```
+
+---
+
+## Conformité au contrat Swagger
+
+Le front et le back doivent respecter `docs/swagger.yaml` à la lettre : le front sera branché sur le back de l'examinateur, et inversement.
+
+### Backend : valider les réponses dans les tests
+Le helper `expectToMatchSwagger` (`backend/tests/support/swaggerContract.ts`) vérifie qu'une réponse Supertest respecte le Swagger. Il contrôle que la route existe, que le code HTTP est documenté, que la réponse est en JSON quand le contrat l'attend, et que le corps correspond au schéma (champs obligatoires, enums, `uuid`, `date`…).
+
+```ts
+import { expectToMatchSwagger } from '../support/swaggerContract';
+
+const response = await request(app).post('/cards').send(card);
+
+expect(response.status).toBe(201);
+expectToMatchSwagger(response);
+```
+
+### Frontend : tester contre le mock Prism
+Pour tester le frontend contre un faux backend généré à partir du Swagger :
+
+```bash
+# Terminal 1 : lancer le mock Prism
+npm run mock:api
+
+# Terminal 2 : lancer le frontend branché sur Prism
+cd frontend
+VITE_API_URL=http://localhost:4010 npm run dev
 ```
