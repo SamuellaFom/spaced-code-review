@@ -1,16 +1,26 @@
-import express from 'express';
-import cors from 'cors';
+import { buildContainer } from './container';
+import { createApp } from './app';
 
-const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = Number(process.env.PORT) || 8080;
 
-app.use(cors());
-app.use(express.json());
+function startServer(): void {
+  const container = buildContainer({ withDemoCards: true });
+  const app = createApp(container);
 
-app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'OK' });
-});
+  const server = app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+  const shutdown = (signal: string): void => {
+    console.log(`\n${signal} reçu. Arrêt propre du serveur...`);
+    server.close(() => {
+      console.log('Serveur arrêté.');
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+startServer();
