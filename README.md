@@ -205,12 +205,8 @@ Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne
 
 ## Bonus 1 : planification depuis la dernière revue (branche `bonus-1`)
 
-Sur `main`, la planification suit un calendrier fixe : une fiche est proposée les jours multiples du délai de son niveau, à compter du démarrage du serveur. Les délais réels entre deux revues ne sont donc pas respectés (1, 1, 2, 3, 5 jours).
-
-Sur la branche `bonus-1`, `LastReviewSchedulingPolicy` propose une fiche quand `date de dernière revue + délai(niveau) ≤ date de la session`. Une fiche conforme à chaque revue est alors revue après 2, 3, 5, 8 puis 13 jours.
-
-Le changement se fait en un seul endroit : la création de `schedulingPolicy` dans `backend/src/infrastructure/http/container.ts`. Les deux politiques implémentent l'interface `ReviewSchedulingPolicy`, le reste du code est inchangé (principe ouvert/fermé).
-
+Sur `main`, la planification suit un calendrier fixe : ...
+...
 ```bash
 git checkout bonus-1
 cd backend
