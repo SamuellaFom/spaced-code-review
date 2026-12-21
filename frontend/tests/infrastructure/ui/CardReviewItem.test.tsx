@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CardReviewItem } from '../../../src/infrastructure/ui/components/CardReviewItem';
 import { ApiError } from '../../../src/infrastructure/api/ApiError';
 import { COVERAGE_CARD, createFakeReviewApi } from '../../doubles/fakeReviewApi';
+import type { ReviewOutcome } from '../../../src/domain/models';
 
 async function typeMeasure(value: string): Promise<void> {
   await userEvent.type(screen.getByLabelText('Mesure'), value);
@@ -76,5 +77,19 @@ describe('CardReviewItem', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Valider la revue' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('La fiche a déjà été revue.');
+  });
+
+  it('should send the review only once on a double click', async () => {
+    const api = createFakeReviewApi({
+      reviewCard: vi.fn(() => new Promise<ReviewOutcome>(() => {})),
+    });
+    render(<CardReviewItem card={COVERAGE_CARD} api={api} />);
+    await typeMeasure('70');
+    const button = screen.getByRole('button', { name: 'Valider la revue' });
+
+    await userEvent.dblClick(button);
+
+    expect(api.reviewCard).toHaveBeenCalledOnce();
+    expect(button).toBeDisabled();
   });
 });
