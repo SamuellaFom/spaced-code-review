@@ -30,7 +30,7 @@ Pour le détail complet (modèle du domaine, séquence de revue, design utilisat
 
 Le frontend découple également la logique applicative de l'API HTTP afin de faciliter les tests et la connexion à un autre backend :
 
-- **Port `ReviewApiPort`** : interface utilisée par les pages et composants React (`TagFilter`, `CardForm`, `CardTable`, `CardsPage`) — aucun appel `fetch` direct dans l'UI.
+- **Port `ReviewApiPort`** : interface utilisée par les pages et composants React (`TagFilter`, `CardForm`, `CardTable`, `CardsPage`, `ReviewSessionPage`, `CardReviewItem`) — aucun appel `fetch` direct dans l'UI.
 - **Adaptateur `SwaggerApiClient`** : implémentation HTTP de `ReviewApiPort` basée sur le contrat `docs/swagger.yaml`.
 - **Test de contrat des modèles** : les modèles du frontend sont alignés sur le contrat Swagger et vérifiés par les tests afin de garantir qu'un changement d'API ou un autre backend conforme au contrat fonctionne sans erreur.
 
@@ -189,14 +189,15 @@ expect(response.status).toBe(201);
 expectToMatchSwagger(response);
 ```
 
-### Frontend : tester contre le mock Prism
-Pour tester le frontend contre un faux backend généré à partir du Swagger :
-
+### Frontend : développer contre un faux back (Prism)
 ```bash
-# Terminal 1 : lancer le mock Prism
+# Terminal 1 : faux back Prism sur http://localhost:8080 (arrêter le vrai back avant, même port)
+cd frontend
 npm run mock:api
 
-# Terminal 2 : lancer le frontend branché sur Prism
+# Terminal 2 : le front, qui appelle déjà le 8080 par défaut
 cd frontend
-VITE_API_URL=http://localhost:4010 npm run dev
+npm run dev
 ```
+Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne respecte pas le contrat. Pour tester un cas d'erreur, il suffit d'ajouter l'en-tête `Prefer: code=404` (ou `409`, `400`) à la requête.
+
