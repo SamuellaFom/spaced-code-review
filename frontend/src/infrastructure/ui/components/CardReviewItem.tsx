@@ -15,31 +15,38 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [outcome, setOutcome] = useState<ReviewOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   const measuredValue = Number(measure);
-  const hasMeasure = measure.trim() !== '';
+  const canSend = measure.trim() !== '' && !pending;
 
   function changeMeasure(value: string): void {
     setMeasure(value);
     setEvaluation(null);
   }
 
-  async function preview(): Promise<void> {
+  async function callApi(action: () => Promise<void>): Promise<void> {
     setError(null);
+    setPending(true);
     try {
-      setEvaluation(await api.evaluateMeasure(card.id, { measuredValue }));
+      await action();
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setPending(false);
     }
   }
 
+  async function preview(): Promise<void> {
+    await callApi(async () => {
+      setEvaluation(await api.evaluateMeasure(card.id, { measuredValue }));
+    });
+  }
+
   async function review(): Promise<void> {
-    setError(null);
-    try {
+    await callApi(async () => {
       setOutcome(await api.reviewCard(card.id, { measuredValue, forceConformity }));
-    } catch (caught) {
-      setError(errorMessage(caught));
-    }
+    });
   }
 
   return (
@@ -70,10 +77,10 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
             />
             Forcer la conformité (dérogation)
           </label>
-          <button type="button" disabled={!hasMeasure} onClick={preview}>
+          <button type="button" disabled={!canSend} onClick={preview}>
             Prévisualiser l’écart
           </button>
-          <button type="button" disabled={!hasMeasure} onClick={review}>
+          <button type="button" disabled={!canSend} onClick={review}>
             Valider la revue
           </button>
           {evaluation && (

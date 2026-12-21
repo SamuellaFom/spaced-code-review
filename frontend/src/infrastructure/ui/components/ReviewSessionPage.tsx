@@ -11,20 +11,24 @@ interface ReviewSessionPageProps {
 export function ReviewSessionPage({ api }: ReviewSessionPageProps) {
   const [session, setSession] = useState<ReviewSession | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
 
   async function startSession(): Promise<void> {
     setError(null);
+    setStarting(true);
     try {
       setSession(await api.startReviewSession());
     } catch (caught) {
       setError(errorMessage(caught));
+    } finally {
+      setStarting(false);
     }
   }
 
   return (
     <section>
       <h2>Session de revue</h2>
-      <button type="button" onClick={startSession}>
+      <button type="button" disabled={starting} onClick={startSession}>
         Démarrer la session du jour
       </button>
       {error && <p role="alert">{error}</p>}
