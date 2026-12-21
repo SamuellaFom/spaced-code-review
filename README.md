@@ -1,107 +1,148 @@
-# Revue de Code Espacée
+# Revue de code espacée
 
-Application web (React / TypeScript) et API REST (Express / TypeScript) de planification de revues de code ciblées selon le principe de répétition espacée (suite de Fibonacci sur 6 niveaux), conçue selon les principes **SOLID**, **DDD** et l'**Architecture Hexagonale**.
+Application web full-stack de planification de revues de code par **répétition espacée** (suite de Fibonacci), conçue selon les principes **SOLID**, le **DDD** et l'**Architecture Hexagonale**.
 
-## Prérequis
+Équipe : **Samuella**, **Linerol**, **Yohan**.
 
-* Node.js >= 20
-* npm >= 10
-* Docker & Docker Compose (optionnel)
+---
 
-## Installation
+## Règles métier
 
-### Backend
+- **6 niveaux** de suivi suivant la suite de Fibonacci : **1, 2, 3, 5, 8, 13 jours**.
+- **5 métriques qualité** (seuils strictement positifs `> 0`) : `TEST_COVERAGE`, `CYCLOMATIC_COMPLEXITY`, `FUNCTION_LENGTH`, `PARAMETER_COUNT`, `DUPLICATION_RATE`.
+- **Écart** : `|mesure - seuil| / seuil` — mineur (`<= 20 %` : -1 niveau), majeur (`> 20 %` : retour au niveau 1), dérogation (`forceConformity`).
+- **Stabilisation** : une fiche conforme au niveau 6 sort du système.
+- **Sessions** : une session par jour ; les fiches non évaluées sont reproposées à la suivante.
+- **Tags** : ajout et filtrage des fiches par tags personnalisés.
+
+---
+
+## Architecture
+
+Le projet suit une **Architecture Hexagonale** : le domaine (`ReviewCard`, `ReviewSession`, `Level`, `Deviation`…) est en TypeScript pur sans dépendance externe, isolé de l'infrastructure par des ports et adaptateurs.
+
+![Vue d'ensemble](docs/architecture/1-vue-ensemble.png)
+
+Pour le détail complet (modèle du domaine, séquence de revue, design utilisateurs/notifications, responsabilités par brique et justifications des choix), consultez le **[README d'architecture](docs/architecture/README.md)** (et le fichier source `docs/architecture/architecture.drawio`).
+
+---
+
+## Structure du dépôt
+
+```text
+.
+├── backend/                  # API REST Express + TypeScript (port 8080)
+│   ├── src/
+│   │   ├── domain/
+│   │   ├── application/
+│   │   └── infrastructure/
+│   └── tests/                # Tests unitaires, cas d'usage et intégration (Supertest)
+├── frontend/                 # Application React + TypeScript + Vite (port 5173)
+│   ├── src/
+│   │   ├── domain/
+│   │   ├── application/
+│   │   └── infrastructure/
+│   └── tests/                # Tests unitaires, composants (RTL) et intégration
+├── docs/                     # Schémas d'architecture (draw.io, PNG), README d'archi et swagger.yaml
+└── docker-compose.yml        # Orchestration Docker (back + front)
+```
+
+---
+
+## Lancement avec Docker
+
+Depuis la racine du dépôt :
+
 ```bash
+docker compose up --build
+```
+
+- **Frontend** : [http://localhost:5173](http://localhost:5173)
+- **Backend** : [http://localhost:8080](http://localhost:8080)
+
+Arrêter et supprimer les conteneurs :
+
+```bash
+docker compose down
+```
+
+---
+
+## Lancement en local
+
+### 1. Installation
+
+```bash
+# Backend
 cd backend
 npm install
-npm run generate:types
+
+# Frontend
+cd ../frontend
+npm install
+```
+
+### 2. Démarrage
+
+Ouvrir deux terminaux depuis la racine du dépôt :
+
+**Terminal 1 — Backend (`http://localhost:8080`)**
+```bash
+cd backend
+npm run dev
+```
+
+**Terminal 2 — Frontend (`http://localhost:5173`)**
+```bash
+cd frontend
+npm run dev
+```
+
+---
+
+## Configuration pour les tests croisés
+
+L'API respecte strictement le contrat Swagger (`docs/swagger.yaml`).
+
+### Connecter le frontend à un autre backend
+
+```bash
+cd frontend
+VITE_API_URL=http://localhost:4010 npm run dev
+```
+
+Ou via un fichier `frontend/.env.local` (redémarrer `npm run dev` après modification) :
+
+```env
+VITE_API_URL=http://localhost:4010
+```
+
+### Changer le port du backend
+
+Le backend écoute par défaut sur le port `8080` :
+
+```bash
+cd backend
+PORT=3000 npm run dev
+```
+
+---
+
+## Exécution des tests et calcul de la couverture
+
+### Backend
+
+```bash
+cd backend
+npm test
+npm run test:cov
 ```
 
 ### Frontend
-```bash
-cd frontend
-npm install
-npm run generate:types
-```
-
-## Démarrage de l'application
-
-### Backend (port 8080)
-```bash
-cd backend
-npm run dev
-```
-
-### Frontend (port 5173)
-```bash
-cd frontend
-npm run dev
-```
-### Brancher le front sur un autre back
-Le front appelle le back défini par la variable `VITE_API_URL` (par défaut `http://localhost:8080`). Il n'appelle que les endpoints du Swagger.
 
 ```bash
 cd frontend
-cp .env.example .env.local   # puis changer VITE_API_URL dans .env.local
-npm run dev
+npm test
+npm run test:cov
+npm run build
 ```
-
-Ou directement en ligne de commande : `VITE_API_URL=http://autre-serveur:8080 npm run dev`.
-
-Vite lit la variable au démarrage de `npm run dev` et l'inscrit dans les fichiers au moment de `npm run build` : il faut relancer la commande après l'avoir changée. Avec Docker Compose, elle se règle dans `docker-compose.yml` (service `frontend`).
-
-## Architecture du frontend
-
-```
-frontend/src/
-├── domain/               Modèles du front (Card, Metric, Evaluation…), sans React ni type généré
-├── application/
-│   └── ports/            ReviewApiPort : ce dont le front a besoin du back
-└── infrastructure/
-    ├── api/              SwaggerApiClient (implémente ReviewApiPort), ApiError, types générés
-    └── ui/               Composants React
-```
-
-* Le reste du front ne dépend que de `ReviewApiPort`. `SwaggerApiClient` en est l'implémentation HTTP ; dans les tests, on peut lui substituer un faux client.
-* Une erreur du back est rejetée sous forme d'`ApiError`, avec le `message` renvoyé par le serveur et le code HTTP (`status`).
-* Les modèles de `domain/` sont écrits à la main. Le test `tests/domain/models.contract.test-d.ts` vérifie qu'ils restent identiques aux schémas du Swagger : si le Swagger change, `npm test` échoue jusqu'à leur mise à jour (après `npm run generate:types`).
-
-## Exécution des tests et couverture
-
-### Backend
-```bash
-cd backend
-npm test          # Lance les tests
-npm run test:cov  # Lance les tests avec calcul de la couverture
-```
-
-### Frontend
-```bash
-cd frontend
-npm test          # Lance les tests
-npm run test:cov  # Lance les tests avec calcul de la couverture
-```
-
-## Conformité au contrat Swagger
-
-Le front et le back doivent respecter `docs/swagger.yaml` à la lettre : le front sera branché sur le back de l'examinateur, et inversement.
-
-### Backend : valider les réponses dans les tests
-Le helper `expectToMatchSwagger` (`backend/tests/support/swaggerContract.ts`) vérifie qu'une réponse Supertest respecte le Swagger. Il contrôle que la route existe, que le code HTTP est documenté, que la réponse est en JSON quand le contrat l'attend, et que le corps correspond au schéma (champs obligatoires, enums, `uuid`, `date`…).
-
-```ts
-import { expectToMatchSwagger } from '../support/swaggerContract';
-
-const response = await request(app).post('/cards').send(card);
-
-expect(response.status).toBe(201);
-expectToMatchSwagger(response);
-```
-
-### Frontend : développer contre un faux back (Prism)
-```bash
-cd frontend
-npm run mock:api  # Faux back généré depuis le Swagger sur http://localhost:8080
-npm run dev       # Dans un autre terminal
-```
-Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne respecte pas le contrat. Pour tester un cas d'erreur, il suffit d'ajouter l'en-tête `Prefer: code=404` (ou `409`, `400`) à la requête.
