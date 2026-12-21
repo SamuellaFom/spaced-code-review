@@ -48,7 +48,7 @@ Le sujet impose des règles métier précises (niveaux, délais 1-2-3-5-8-13, é
 
 ## Choix justifiés
 
-- **`ReviewSchedulingPolicy` est une interface.** Le calendrier fixe (`FixedCalendarSchedulingPolicy`) en est l'implémentation actuelle. Le bonus « date de dernière revue » (`LastReviewSchedulingPolicy`, ticket #20) est prévu comme une seconde implémentation, non encore réalisée : on pourra l'ajouter sans modifier `ReviewSession` (principe ouvert/fermé).
+- **`ReviewSchedulingPolicy` est une interface.** Le calendrier fixe (`FixedCalendarSchedulingPolicy`) en est l'implémentation actuelle. Le bonus « date de dernière revue » (`LastReviewSchedulingPolicy`, ticket #20) est une seconde implémentation, réalisée sur la branche bonus-1 : elle s'ajoute sans modifier `ReviewSession` (principe ouvert/fermé).
 - **`ClockPort` pour la date du jour.** Une règle qui dépend de « aujourd'hui » ne se teste pas avec la vraie horloge. En test on injecte une date fixe ; en production, `SystemClock`.
 - **Value objects immuables.** `Level.promote()` renvoie un nouveau niveau, `ReviewSession.recordReview()` renvoie une nouvelle session. Pas d'état partagé modifié par erreur.
 - **Le front ne calcule pas la conformité.** Il affiche ce que renvoie le back. La règle métier existe à un seul endroit.
