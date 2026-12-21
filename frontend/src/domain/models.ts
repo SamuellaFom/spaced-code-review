@@ -26,7 +26,6 @@ export interface Metric {
   comparison: Comparison;
 }
 
-/** The data a user enters to create a card. */
 export interface NewCard {
   module: string;
   metric: MetricCode;
