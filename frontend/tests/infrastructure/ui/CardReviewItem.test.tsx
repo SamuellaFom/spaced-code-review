@@ -25,7 +25,7 @@ describe('CardReviewItem', () => {
     await typeMeasure('70');
     await userEvent.click(screen.getByRole('button', { name: 'Prévisualiser l’écart' }));
 
-    expect(await screen.findByText('Écart mineur · 13 %')).toBeInTheDocument();
+    expect(await screen.findByText('Écart mineur · 12,5 %')).toBeInTheDocument();
     expect(api.evaluateMeasure).toHaveBeenCalledWith('card-1', { measuredValue: 70 });
     expect(api.reviewCard).not.toHaveBeenCalled();
   });
