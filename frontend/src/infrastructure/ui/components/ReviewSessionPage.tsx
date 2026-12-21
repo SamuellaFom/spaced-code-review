@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReviewApiPort } from '../../../application/ports/ReviewApiPort';
 import type { ReviewSession } from '../../../domain/models';
-import { toErrorMessage } from '../format';
+import { errorMessage } from '../cardFormat';
 import { CardReviewItem } from './CardReviewItem';
 
 interface ReviewSessionPageProps {
@@ -17,7 +17,7 @@ export function ReviewSessionPage({ api }: ReviewSessionPageProps) {
     try {
       setSession(await api.startReviewSession());
     } catch (caught) {
-      setError(toErrorMessage(caught));
+      setError(errorMessage(caught));
     }
   }
 

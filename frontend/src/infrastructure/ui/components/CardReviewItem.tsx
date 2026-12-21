@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { ReviewApiPort } from '../../../application/ports/ReviewApiPort';
 import type { Card, Evaluation, ReviewOutcome } from '../../../domain/models';
-import { conformityLabel, formatDeviationRate, levelLabel, toErrorMessage } from '../format';
+import { errorMessage, levelLabel } from '../cardFormat';
+import { conformityLabel, formatDeviationRate } from '../format';
 
 interface CardReviewItemProps {
   card: Card;
@@ -23,7 +24,7 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
     try {
       setEvaluation(await api.evaluateMeasure(card.id, { measuredValue }));
     } catch (caught) {
-      setError(toErrorMessage(caught));
+      setError(errorMessage(caught));
     }
   }
 
@@ -32,7 +33,7 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
     try {
       setOutcome(await api.reviewCard(card.id, { measuredValue, forceConformity }));
     } catch (caught) {
-      setError(toErrorMessage(caught));
+      setError(errorMessage(caught));
     }
   }
 
