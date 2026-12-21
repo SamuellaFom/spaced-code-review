@@ -203,6 +203,13 @@ Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne
 
 ---
 
-## Bonus
+## Bonus 1 : planification depuis la dernière revue (branche `bonus-1`)
 
-- **Bonus 1** : planification depuis la date de dernière revue (2, 3, 5, 8, 13 jours réels entre deux revues), sur la branche [`bonus-1`](../../tree/bonus-1). Voir la section « Bonus 1 » du README de cette branche.
+Sur `main`, la planification suit un calendrier fixe : ...
+...
+```bash
+git checkout bonus-1
+cd backend
+npm install
+npm run dev
+```
