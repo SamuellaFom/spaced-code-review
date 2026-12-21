@@ -60,6 +60,7 @@ Le frontend découple également la logique applicative de l'API HTTP afin de fa
 │   │   ├── application/
 │   │   └── infrastructure/
 │   └── tests/                # Tests unitaires, composants (RTL) et intégration
+├── e2e/                      # Test end-to-end Playwright + Gherkin (playwright-bdd)
 ├── docs/                     # Schémas d'architecture (draw.io, PNG), README d'archi et swagger.yaml
 └── docker-compose.yml        # Orchestration Docker (back + front)
 ```
@@ -171,6 +172,38 @@ npm run test:cov
 npm run build
 ```
 
+### Test end-to-end (Playwright + Gherkin)
+
+Le scénario `e2e/features/promotion-fiche-conforme.feature` est écrit en Gherkin (français) et exécuté par Playwright via [playwright-bdd](https://vitalets.github.io/playwright-bdd/). Il pilote le vrai frontend branché sur le vrai backend : création d'une fiche, démarrage de la session du jour, saisie de la mesure, validation de la revue, puis vérification du niveau dans le tableau des fiches. Les étapes sont implémentées dans `e2e/steps/` et sélectionnent les éléments par leur libellé visible (aucun enregistrement de clics).
+
+**Installation** (une seule fois, après l'installation du backend et du frontend) :
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+```
+
+**Lancement** :
+
+```bash
+cd e2e
+npm test
+```
+
+Par défaut, Playwright démarre lui-même un backend neuf sur le port `8180` et un frontend sur le port `5273` (branché sur ce backend), puis les arrête à la fin. Le test ne touche donc pas à l'application que vous faites tourner sur `8080` / `5173` et peut être relancé autant de fois que nécessaire.
+
+Pour exécuter le test contre une application déjà démarrée en local (`npm run dev` dans `backend/` et `frontend/`) :
+
+```bash
+cd e2e
+E2E_BASE_URL=http://localhost:5173 npm test
+```
+
+> **Important :** le backend garde ses données en mémoire et n'accepte qu'une session par jour. Redémarrez-le avant chaque lancement dans ce mode, sinon le démarrage de la session échoue (`409`).
+
+Autres commandes : `npm run test:headed` (navigateur visible), `npm run report` (rapport HTML, avec la trace en cas d'échec).
+
 ---
 
 ## Conformité au contrat Swagger
@@ -206,3 +239,4 @@ Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne
 ## Bonus
 
 - **Bonus 1** : planification depuis la date de dernière revue (2, 3, 5, 8, 13 jours réels entre deux revues), sur la branche [`bonus-1`](../../tree/bonus-1). Voir la section « Bonus 1 » du README de cette branche.
+- **Bonus 2** : test end-to-end Playwright + Gherkin « une fiche conforme passe au niveau supérieur », dans `e2e/`. Voir [Test end-to-end](#test-end-to-end-playwright--gherkin).
