@@ -1,5 +1,6 @@
 import { ReviewCard } from '../entities/ReviewCard';
 import { CalendarDate } from '../value-objects/CalendarDate';
+import { Level } from '../value-objects/Level';
 import { ReviewSchedulingPolicy, reviewIntervalInDays } from './ReviewSchedulingPolicy';
 
 export class LastReviewSchedulingPolicy implements ReviewSchedulingPolicy {
@@ -10,9 +11,10 @@ export class LastReviewSchedulingPolicy implements ReviewSchedulingPolicy {
     if (card.lastReviewDate === null) {
       return true;
     }
-    const nextReviewDate = CalendarDate.parse(card.lastReviewDate).plusDays(
-      reviewIntervalInDays(card.level),
-    );
-    return !date.isBefore(nextReviewDate);
+    return !date.isBefore(this.nextReviewDate(card.lastReviewDate, card.level));
+  }
+
+  private nextReviewDate(lastReviewDate: string, level: Level): CalendarDate {
+    return CalendarDate.parse(lastReviewDate).plusDays(reviewIntervalInDays(level));
   }
 }
