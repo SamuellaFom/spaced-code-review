@@ -19,6 +19,11 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
   const measuredValue = Number(measure);
   const hasMeasure = measure.trim() !== '';
 
+  function changeMeasure(value: string): void {
+    setMeasure(value);
+    setEvaluation(null);
+  }
+
   async function preview(): Promise<void> {
     setError(null);
     try {
@@ -54,7 +59,7 @@ export function CardReviewItem({ card, api }: CardReviewItemProps) {
             <input
               type="number"
               value={measure}
-              onChange={(event) => setMeasure(event.target.value)}
+              onChange={(event) => changeMeasure(event.target.value)}
             />
           </label>
           <label>
