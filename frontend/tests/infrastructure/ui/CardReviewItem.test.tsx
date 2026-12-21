@@ -30,6 +30,17 @@ describe('CardReviewItem', () => {
     expect(api.reviewCard).not.toHaveBeenCalled();
   });
 
+  it('should hide the preview once the measure changes', async () => {
+    render(<CardReviewItem card={COVERAGE_CARD} api={createFakeReviewApi()} />);
+    await typeMeasure('70');
+    await userEvent.click(screen.getByRole('button', { name: 'Prévisualiser l’écart' }));
+    expect(await screen.findByText('Écart mineur · 12,5 %')).toBeInTheDocument();
+
+    await typeMeasure('5');
+
+    expect(screen.queryByText('Écart mineur · 12,5 %')).not.toBeInTheDocument();
+  });
+
   it('should keep the buttons disabled until a measure is entered', () => {
     render(<CardReviewItem card={COVERAGE_CARD} api={createFakeReviewApi()} />);
 
