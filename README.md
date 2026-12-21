@@ -201,3 +201,8 @@ npm run dev
 ```
 Prism répond avec les exemples du Swagger et renvoie un `400` si la requête ne respecte pas le contrat. Pour tester un cas d'erreur, il suffit d'ajouter l'en-tête `Prefer: code=404` (ou `409`, `400`) à la requête.
 
+---
+
+## Bonus
+
+- **Bonus 1** : planification depuis la date de dernière revue (2, 3, 5, 8, 13 jours réels entre deux revues), sur la branche [`bonus-1`](../../tree/bonus-1). Voir la section « Bonus 1 » du README de cette branche.
